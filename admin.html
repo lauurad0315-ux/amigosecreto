@@ -233,6 +233,7 @@ function sortear(n,x){
 
 /* deseos: en Firebase si está conectado; si no, en este aparato */
 const limpiaUrl=t=>{try{const u=new URL(t.trim());return u.protocol==='https:'&&/\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname)?u.origin:null}catch{return null}};
+const CASA='https://amigo-secreto-6c9d1-default-rtdb.firebaseio.com'; // donde se guardan los sorteos del link corto
 async function pide(u,m='GET',b){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
   try{const r=await fetch(u,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,cache:'no-store'});if(!r.ok)throw Object.assign(new Error(),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 function almacen(cod){
@@ -240,6 +241,7 @@ function almacen(cod){
   const sano=o=>{const r={};for(const [c,v] of Object.entries(o||{})){const i=+c.slice(1);if(j.n[i]!==undefined&&v&&typeof v.d==='string')r[i]={d:v.d.slice(0,300),m:Number(v.m)||0}}return r};
   const al={enlinea:!!f,
     trae:async()=>{const o=f?await pide(base+'.json'):lee(k);if(o&&o.fin){al.alCerrar?.();throw Object.assign(new Error(),{fin:true})}return sano(o)},
+    publica:()=>pide(base+'/j.json','PUT',cod),
     cierra:async()=>{if(f)return pide(base+'.json','PUT',{fin:true});guarda(k,{fin:true})}, // borra los deseos y anula el link
     pon:async(i,v)=>{if(f)return pide(`${base}/p${i}.json`,'PUT',v);guarda(k,{...lee(k),['p'+i]:v})},
     quita:async i=>{if(f)return pide(`${base}/p${i}.json`,'DELETE');const o={...lee(k)};delete o['p'+i];guarda(k,o)}};
@@ -258,7 +260,7 @@ const valor=el=>+el.value.replace(/\D/g,'');
 /* ---------- panel del administrador ---------- */
 const REGLAS='{\n  "rules": {\n    "amigo": {\n      "$juego": {\n        ".read": true,\n        ".write": true\n      }\n    }\n  }\n}';
 const adm=Object.assign({n:lee('as-borrador')||[],m:MIN,e:'',q:'',x:[],h:[],f:'',c:{}},lee('as-adm'));
-if(!adm.f)adm.f='https://amigo-secreto-6c9d1-default-rtdb.firebaseio.com';
+if(!adm.f)adm.f=CASA;
 const salvaAdm=()=>guarda('as-adm',adm);
 function panel(){
   deja();
@@ -271,13 +273,13 @@ function panel(){
   <h3>No se pueden tocar entre sí</h3><p>Por ejemplo, parejas o hermanos.</p>
   <form id="fx"><div class="dos"><select id="xa" aria-label="Primera persona"></select><select id="xb" aria-label="Segunda persona"></select></div><button class="claro" style="margin-top:12px">Agregar pareja</button></form><ul class="chips" id="cx2"></ul>
   <h3>Hijos pequeños</h3><p>Juegan desde el celular de su papá o mamá. Solo a esa persona le sale el botón para jugar por ellos.</p>
-  <form id="fh"><div class="dos"><select id="ha" aria-label="Hijo o hija"></select><select id="hb" aria-label="Papá o mamá"></select></div><button class="claro" style="margin-top:12px">Agregar hijo</button></form><p class="err" id="eh" role="alert" style="min-height:0"></p><ul class="chips" id="hl"></ul>
+  <form id="fh"><div class="dos"><select id="ha" aria-label="Hijo o hija"></select><select id="hb" aria-label="Papá o mamá"></select></div><button class="claro" style="margin-top:12px">Agregar hijo</button></form><label class="nota" style="display:flex;gap:10px;align-items:center;text-align:left;margin:14px 0 0"><input type="checkbox" id="nh" style="width:24px;height:24px;min-height:0;flex:none;accent-color:#1f6b4c">Que a los papás no les toquen sus hijos, ni al revés</label><p class="err" id="eh" role="alert" style="min-height:0"></p><ul class="chips" id="hl"></ul>
   <h3>Deseos entre celulares</h3><p>Pega aquí la dirección de tu base de datos de Firebase. Así a cada jugador le aparece el deseo de quien le tocó, y a nadie más.</p>
   <div class="fila" style="margin-top:8px"><input id="fb" aria-label="Dirección de Firebase" inputmode="url" autocomplete="off" placeholder="https://…firebaseio.com"><button id="prueba">Probar</button></div>
   <p class="err" id="ef" role="status"></p>
   <details><summary>Cómo sacar esa dirección gratis</summary><ol><li>Entra a <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> con tu cuenta de Google y crea un proyecto.</li><li>En el menú entra a <b>Databases &amp; Storage</b> (Bases de datos y almacenamiento) y luego a <b>Realtime Database</b>. Toca <b>Crear base de datos</b> y elige el modo bloqueado.</li><li>En la pestaña <b>Reglas</b>, borra lo que hay, pega esto y toca <b>Publicar</b>:<pre>${esc(REGLAS)}</pre><button class="claro" id="cr" type="button">Copiar reglas</button></li><li>En la pestaña <b>Datos</b>, copia la dirección que empieza por https y pégala aquí.</li></ol></details>
   <p class="err" id="err" role="alert"></p><button class="gde verde" id="crear">Crear el sorteo</button>`;
-  $('#min').value=plata(adm.m).slice(1);$('#ent').value=adm.e;$('#reg').value=adm.q;$('#fb').value=adm.f;
+  $('#min').value=plata(adm.m).slice(1);$('#ent').value=adm.e;$('#reg').value=adm.q;$('#fb').value=adm.f;$('#nh').checked=adm.nh!==false;$('#nh').onchange=()=>{adm.nh=$('#nh').checked;salvaAdm()};
   soloPlata($('#min'));
   $('#min').onchange=()=>{adm.m=valor($('#min'));salvaAdm()};$('#ent').onchange=()=>{adm.e=$('#ent').value;salvaAdm()};
   $('#reg').onchange=()=>{adm.q=$('#reg').value.trim();salvaAdm()};$('#fb').onchange=()=>{adm.f=$('#fb').value.trim();salvaAdm()};
@@ -319,26 +321,31 @@ function panel(){
     let f=null;
     if($('#fb').value.trim()){$('#crear').disabled=true;f=await prueba();$('#crear').disabled=false;if(!f)return dice('Arregla la conexión con Firebase, o borra la dirección para seguir sin ella.')}
     else if(!sinRed){sinRed=true;return dice('Sin Firebase, los deseos solo se ven en el aparato donde se escriben. Toca otra vez para crearlo así.')}
-    const r=sortear(adm.n,adm.x);
+    const r=sortear(adm.n,adm.nh===false?adm.x:[...adm.x,...adm.h]);
     if(!r)return dice('Con esas parejas no hay forma de repartir a todos. Quita alguna.');
-    const id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');
+    const id=[...crypto.getRandomValues(new Uint8Array(10))].map(b=>(b%36).toString(36)).join('');
     const cod=codifica({n:adm.n,c:adm.n.map(n=>adm.c[n]),r,m:adm.m,e:adm.e,q:adm.q,id,...(adm.h.length&&{h:adm.h.map(p=>p.map(n=>adm.n.indexOf(n)))}),...(f&&{f})});
     guarda('as-cod',cod);cancion();confeti();listo(cod);scrollTo(0,0)};
   pinta();
 }
 function listo(cod){
-  const web=/^https?:$/.test(location.protocol),url=new URL('index.html',location.href).href.replace(/index\.html$/,web?'?v=3':'index.html')+'#'+cod,j=decodifica(cod),al=almacen(cod);
+  const web=/^https?:$/.test(location.protocol),j=decodifica(cod),al=almacen(cod),raiz=new URL('index.html',location.href).href.replace(/index\.html$/,web?'?4':'index.html')+'#',corto=al.enlinea&&limpiaUrl(j.f)===CASA;
   card.innerHTML=`<h2>Panel del administrador</h2><p class="sub">El sorteo ya quedó hecho y no cambia. Manda este link al grupo.</p>
   ${web?`<div class="fila"><input id="url" readonly aria-label="Link del sorteo"><button id="cop">Copiar</button></div>
-  <a class="btn gde verde" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('¡Ya está el amigo secreto! Entra, escribe tu deseo y descubre a quién le das regalo: '+url)}">Mandar por WhatsApp</a>`
+  <p class="err" id="el" role="status" style="min-height:0"></p><a class="btn gde verde" id="wa" target="_blank" rel="noopener">Mandar por WhatsApp</a>`
   :`<p class="deseo">La página está abierta en tu aparato, así que todavía no hay link. Sube la carpeta a internet y crea el sorteo desde allá.</p>`}
   <a class="btn gde" id="jugar" target="_blank" rel="noopener">Jugar yo</a>
   <h3>Condiciones</h3><p class="regla" style="margin-top:8px">${reglas(j)}</p>
   <h3 id="van">Cómo va el juego</h3><div class="bar"><i id="bar" style="width:0"></i></div><p class="chica" id="est" role="status"></p><ul class="gente" id="ge"></ul>
   <p class="nota">«Dejar repetir» sirve si alguien cambió de celular o entró con otro nombre: borra su deseo y puede entrar otra vez. Le sale el mismo amigo. Aquí no ves los deseos ni a quién le tocó cada uno.</p>
   <button class="gde claro" id="otro">Reiniciar todo</button><p class="nota">Borra los deseos, anula el link y te deja hacer un sorteo nuevo. Los nombres y las condiciones se conservan.</p><p class="err" id="err" role="alert"></p>`;
-  if(web){$('#url').value=url;$('#cop').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch{$('#url').select();document.execCommand('copy')}$('#cop').textContent='¡Copiado!'}}
-  $('#jugar').href=url;
+  const pon=url=>{if(!$('#jugar'))return;$('#jugar').href=url;if(web){$('#url').value=url;$('#cop').disabled=false;$('#wa').hidden=false;$('#wa').href='https://wa.me/?text='+encodeURIComponent('¡Ya está el amigo secreto! Entra, escribe tu deseo y descubre a quién le das regalo: '+url)}};
+  if(web)$('#cop').onclick=async()=>{try{await navigator.clipboard.writeText($('#url').value)}catch{$('#url').select();document.execCommand('copy')}$('#cop').textContent='¡Copiado!'};
+  if(!corto)pon(raiz+cod);
+  else(async function acorta(){ // el sorteo se guarda en Firebase y el link solo lleva su código
+    if(web){$('#url').value='Preparando el link corto…';$('#cop').disabled=true;$('#wa').hidden=true}
+    try{await al.publica();pon(raiz+j.id)}
+    catch{if($('#el')){pon(raiz+cod);$('#el').textContent='No pude hacer el link corto. Recarga la página para intentar otra vez; mientras tanto, este largo también sirve.'}}})();
   let antes='';
   const ve=(d,mal)=>{$('#est').textContent=mal?'No hay conexión. Sigo intentando.':al.enlinea?'Se actualiza solo.':'Sin Firebase: solo se ve lo que pase en este aparato.';if(!d)return;
     const c=Object.keys(d).join();if(c===antes&&$('#ge').children.length)return;antes=c;const h=Object.keys(d).length;

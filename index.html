@@ -224,6 +224,7 @@ const caja=`<svg id="caja" viewBox="0 0 240 230" aria-hidden="true"><rect x="28"
 
 /* deseos: en Firebase si está conectado; si no, en este aparato */
 const limpiaUrl=t=>{try{const u=new URL(t.trim());return u.protocol==='https:'&&/\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname)?u.origin:null}catch{return null}};
+const CASA='https://amigo-secreto-6c9d1-default-rtdb.firebaseio.com'; // donde se guardan los sorteos del link corto
 async function pide(u,m='GET',b){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
   try{const r=await fetch(u,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,cache:'no-store'});if(!r.ok)throw Object.assign(new Error(),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 function almacen(cod){
@@ -355,11 +356,25 @@ function ejemplo(){
   guarda('as-y-'+cod,null);guarda('as-d-'+cod,{p2:{d:'Un libro de misterio',m:40000},p3:{d:'Una taza bonita',m:30000}});
   jugar(cod);
 }
+async function abreCorto(h){
+  card.innerHTML=`<h2>Abriendo el juego…</h2>${caja}`;const k='as-l-'+h,aqui=()=>location.hash.slice(1)===h;let o;
+  try{o=await pide(`${CASA}/amigo/${h}.json`)}
+  catch{if(!aqui())return;const c=lee(k);if(c&&decodifica(c))return jugar(c);
+    card.innerHTML=`<h2>No hay conexión</h2><p class="sub">Revisa tu internet y toca el botón.</p>${caja}<button class="gde" id="rei">Intentar otra vez</button>`;$('#rei').onclick=inicio;return}
+  if(!aqui())return;
+  if(o?.fin){card.innerHTML=`<h2>Este sorteo se reinició</h2><p class="sub">Pídele al administrador el link nuevo y entra por ahí.</p>${caja}`;return}
+  if(typeof o?.j==='string'&&decodifica(o.j)?.id===h){guarda(k,o.j);return jugar(o.j)}
+  portada(true);
+}
+function portada(mal){
+  card.innerHTML=`<h2>${mal?'Este link llegó incompleto':'¡Hola, jugador!'}</h2><p class="sub">${mal?'Pide que te lo manden otra vez y ábrelo completo.':'Para jugar, abre el link que te mandó el administrador.'}</p>${caja}<button class="gde claro" id="ej">Probar con un ejemplo</button>`;
+  $('#ej').onclick=()=>{ejemplo();scrollTo(0,0)};
+}
 function inicio(){
   deja();const h=location.hash.slice(1);
   if(h&&decodifica(h))return jugar(h);
-  card.innerHTML=`<h2>${h?'Este link llegó incompleto':'¡Hola, jugador!'}</h2><p class="sub">${h?'Pide que te lo manden otra vez y ábrelo completo.':'Para jugar, abre el link que te mandó el administrador.'}</p>${caja}<button class="gde claro" id="ej">Probar con un ejemplo</button>`;
-  $('#ej').onclick=()=>{ejemplo();scrollTo(0,0)};
+  if(/^[a-z0-9]{8,20}$/.test(h))return abreCorto(h);
+  portada(!!h);
 }
 addEventListener('hashchange',inicio);inicio();
 }
