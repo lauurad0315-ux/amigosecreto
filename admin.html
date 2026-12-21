@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administrador del amigo secreto</title>
 <meta name="description" content="Pon los nombres y las condiciones, y manda el link.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--rojo:#d81f2a;--rojo2:#a3121b;--rosa:#c9e3a0;--menta:#8ce0c4;--pino:#087a5c;--tinta:#2b1714;--crema:#fffdf8;--oro:#ffcf5c;--linea:2px solid #2b1714}
+:root{color-scheme:light;--rojo:#c8232c;--rojo2:#96161f;--rosa:#f1dcb8;--menta:#f0b43c;--pino:#1f6b4c;--tinta:#3a1c14;--crema:#fff9ee;--oro:#fbe3a8;--linea:2px solid #3a1c14}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;position:relative;background:#c9e3a0;color:var(--tinta);font:500 17px/1.45 "Baloo 2","Arial Rounded MT Bold","Trebuchet MS",sans-serif;overflow-x:hidden}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;position:relative;background:#14523f;color:var(--tinta);font:600 17px/1.5 Quicksand,"Trebuchet MS",sans-serif;overflow-x:hidden}
 h1,h2,p{margin:0}
-h1,h2{font-weight:800;line-height:1.05;text-wrap:balance}
-h2{font-size:30px;text-align:center;color:var(--rojo)}
+h1,h2{font-family:Pacifico,"Brush Script MT",cursive;font-weight:400;line-height:1.3;text-wrap:balance}
+h2{font-size:31px;text-align:center;color:var(--rojo)}
 .sub{text-align:center;margin:8px auto 18px;max-width:34ch}
 
 /* dibujos */
-.dib{display:block;overflow:visible;stroke:#2b1714;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transform-origin:50% 8%;animation:mece 1.6s ease-in-out infinite alternate}
+.orla{stroke:#fff9ee;stroke-width:9}
+.dib{display:block;overflow:visible;stroke:#3a1c14;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transform-origin:50% 8%;animation:mece 1.6s ease-in-out infinite alternate}
 .dib:nth-child(even){animation-delay:-1.1s;transform-origin:50% 95%;animation-name:brinca}
 .tira{overflow:hidden;padding:12px 0}
 .tira div{display:flex;width:max-content;animation:pasa 48s linear infinite}
@@ -27,15 +28,20 @@ h2{font-size:30px;text-align:center;color:var(--rojo)}
 .tira .dib:nth-child(3n){margin-top:12px}
 .lado{display:none}
 header{text-align:center;padding:4px 16px 0}
-h1{font-size:clamp(42px,11vw,68px);color:#e8252b;-webkit-text-stroke:9px #fff;paint-order:stroke fill;padding:4px 0;animation:entra .8s cubic-bezier(.3,1.7,.5,1) both}
+h1{font-size:clamp(46px,12.5vw,78px);color:#fff9ee;-webkit-text-stroke:12px #c8232c;paint-order:stroke fill;padding:4px 0;animation:entra .8s cubic-bezier(.3,1.7,.5,1) both}
 #son{display:block;margin:26px auto 0;font-size:15px;background:#fff;color:var(--tinta)}
 @media(min-width:900px){.lado{display:flex;flex-direction:column;justify-content:space-around;position:absolute;top:150px;bottom:150px;left:max(20px,calc(50% - 560px));width:220px}.lado.der{left:auto;right:max(20px,calc(50% - 560px))}.lado .dib{width:136px;height:150px}.lado .dib:nth-child(even){align-self:flex-end}.lado.der .dib:nth-child(even){align-self:flex-start}.lado.der .dib:nth-child(odd){align-self:flex-end}}
 .nieve{position:fixed;top:-24px;z-index:5;pointer-events:none;border-radius:50%;background:#fff;animation:cae linear infinite}
 
 /* tarjeta */
-main{position:relative;z-index:6;padding:12px 16px 20px;width:100%;max-width:572px;margin:0 auto}
-#marco{max-width:540px;margin:auto;padding:12px;border-radius:38px;background:repeating-linear-gradient(45deg,var(--rojo) 0 16px,#fff 16px 32px);background-size:45.25px 45.25px;border:var(--linea);animation:baston 2.4s linear infinite}
-#card{border:var(--linea);background:var(--crema);border-radius:28px;padding:26px 20px}
+main{position:relative;z-index:6;padding:12px 16px 20px;width:100%;margin-top:14px!important;max-width:592px;margin:0 auto}
+/* galleta de jengibre en forma de nubecita, quieta */
+#marco{position:relative;max-width:560px;margin:0 auto;padding:46px}
+#galleta{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+#galleta .dulce{pointer-events:auto;cursor:pointer;stroke:#3a1c14;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transition:opacity .15s}
+#galleta .comido{opacity:0;pointer-events:none}
+#card{position:relative;box-shadow:0 0 0 14px var(--crema);background:var(--crema);border-radius:28px;padding:26px 20px}
+@media(max-width:480px){#marco{padding:32px;margin:0 -9px}#card{padding:22px 14px}}
 #card>*{animation:entra .55s cubic-bezier(.3,1.6,.5,1) both}
 label{display:block;font-weight:700;margin:14px 0 4px}
 input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:var(--linea);border-radius:20px;padding:11px 16px;min-height:52px}
@@ -43,9 +49,9 @@ textarea{resize:vertical;min-height:104px;display:block}
 input::placeholder,textarea::placeholder{color:#806068}
 :focus-visible{outline:4px solid var(--menta);outline-offset:2px}
 .plata{display:flex;align-items:center;gap:8px}.plata b{font-size:24px}
-button,.btn{font:inherit;font-weight:800;border:var(--linea);cursor:pointer;min-height:44px;border-radius:26px;padding:10px 20px;background:var(--rojo);color:#fff;box-shadow:0 5px 0 #2b1714;text-decoration:none;text-align:center;transition:transform .12s,box-shadow .12s}
+button,.btn{font:inherit;font-weight:700;border:var(--linea);cursor:pointer;min-height:44px;border-radius:26px;padding:10px 20px;background:var(--rojo);color:#fff;box-shadow:0 5px 0 #3a1c14;text-decoration:none;text-align:center;transition:transform .12s,box-shadow .12s}
 button:hover,.btn:hover{transform:translateY(-2px)}
-button:active,.btn:active{transform:translateY(5px);box-shadow:0 0 0 #2b1714}
+button:active,.btn:active{transform:translateY(5px);box-shadow:0 0 0 #3a1c14}
 .gde{display:block;width:100%;font-size:21px;margin-top:18px;min-height:58px;padding:12px}
 .verde{background:var(--pino)}
 .claro{background:#fff;color:var(--rojo)}
@@ -54,9 +60,9 @@ button:active,.btn:active{transform:translateY(5px);box-shadow:0 0 0 #2b1714}
 .fila{display:flex;gap:8px;align-items:stretch}.fila input{flex:1}.fila button{flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;padding:0;list-style:none}
 .chip{background:var(--menta);color:#12402f;box-shadow:none;border-radius:22px;font-weight:700;padding:8px 16px;min-height:44px;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:8px;animation:entra .4s cubic-bezier(.3,1.7,.5,1) both}
-.chip:nth-child(3n+1){background:var(--rosa);color:var(--tinta)}.chip:nth-child(3n+2){background:var(--oro);color:#5a3a00}
+.chip{border:var(--linea)}
 .chip:disabled{opacity:.55;text-decoration:line-through;cursor:default}
-.chip button{border:0;min-height:32px;width:32px;padding:0;background:rgba(255,255,255,.65);color:inherit;box-shadow:none}
+.chip button{border:0;color:#3a1c14!important;min-height:32px;width:32px;padding:0;background:rgba(255,255,255,.85);color:inherit;box-shadow:none}
 
 /* paneles */
 h3{margin:26px 0 8px;font-size:21px;line-height:1.15}
@@ -67,9 +73,10 @@ select{width:100%;font:inherit;color:inherit;background:#fff;border:var(--linea)
 .gente{list-style:none;margin:8px 0 0;padding:0}
 .gente li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1.5px solid var(--rosa);overflow-wrap:anywhere}
 .gente span{flex:1}.gente b{display:block;line-height:1.2}.gente small{font-size:14px}
+.gente em{font-style:normal;display:inline-block;border:var(--linea);border-radius:14px;padding:2px 12px;margin-bottom:3px}
 .gente button{font-size:15px;padding:4px 14px;background:#fff;color:var(--tinta);box-shadow:none}
-.gente i{flex:none;width:18px;height:18px;border-radius:50%;border:var(--linea);background:#fff}.gente .ok i{background:#0fa67f}
-.bar{height:20px;border:var(--linea);border-radius:12px;background:#fff;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#0fa67f;transition:width .6s}
+.gente i{flex:none;width:18px;height:18px;border-radius:50%;border:var(--linea);background:#fff}.gente .ok i{background:#2e8b5e}
+.bar{height:20px;border:var(--linea);border-radius:12px;background:#fff;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#2e8b5e;transition:width .6s}
 details{margin-top:14px;font-size:15px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 details ol{margin:0;padding-left:22px}details li{margin-bottom:8px}
 pre{background:#fff;border:var(--linea);border-radius:14px;padding:10px;overflow-x:auto;font-size:13px;margin:8px 0}
@@ -78,15 +85,15 @@ pre{background:#fff;border:var(--linea);border-radius:14px;padding:10px;overflow
 .carta .dib{width:84px;height:92px;margin:0 auto 6px}.carta p{white-space:pre-line}.carta .que{font-size:22px;font-weight:700;line-height:1.25;margin:4px 0 8px}
 
 /* regalo */
-#caja{stroke:#2b1714;stroke-width:2.5;stroke-linejoin:round;display:block;width:min(260px,76%);margin:8px auto 0;overflow:visible}
+#caja{stroke:#3a1c14;stroke-width:2.5;stroke-linejoin:round;display:block;width:min(260px,76%);margin:8px auto 0;overflow:visible}
 #caja .tapa{transform-box:fill-box;transform-origin:50% 100%}
 #caja.tiembla{animation:tiembla .28s linear infinite}
 #caja.abre{animation:salto .6s ease-out}
 #caja.abre .tapa{animation:tapa 1s ease-out forwards}
-#ruleta{height:66px;display:grid;place-items:center;background:#fff;border:2px dashed #2b1714;border-radius:22px;font-size:27px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px}
-#sale{display:inline-block;background:var(--rosa);border-radius:22px;padding:6px 18px;font-weight:800}
+#ruleta{height:66px;display:grid;place-items:center;background:#fff;border:2px dashed #3a1c14;border-radius:22px;font-size:27px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px}
+#sale{display:inline-block;background:var(--rosa);border-radius:22px;padding:6px 18px;font-weight:700}
 #sale.fuera{animation:fuera .8s ease-in forwards}
-.amigo{border:var(--linea);background:var(--rojo);color:#fff;border-radius:26px;padding:20px 14px;text-align:center;font-size:clamp(36px,11vw,54px);font-weight:800;line-height:1.05;overflow-wrap:anywhere;margin:10px 0 14px;animation:amigo 1s cubic-bezier(.3,1.9,.5,1) both,late 1.6s 1s ease-in-out infinite alternate!important}
+.amigo{border:var(--linea);background:var(--rojo);color:#fff;border-radius:26px;padding:8px 14px 14px;text-align:center;font-size:clamp(36px,11vw,54px);font-family:Pacifico,"Brush Script MT",cursive;font-weight:400;line-height:1.35;overflow-wrap:anywhere;margin:10px 0 14px;animation:amigo 1s cubic-bezier(.3,1.9,.5,1) both,late 1.6s 1s ease-in-out infinite alternate!important}
 .deseo{border:var(--linea);background:#fff;border-radius:22px;padding:14px 18px;overflow-wrap:anywhere;white-space:pre-line}
 .papel{position:fixed;z-index:9;pointer-events:none;left:50%;top:55%;animation:papel 2.4s cubic-bezier(.1,.7,.4,1) forwards}
 
@@ -96,7 +103,6 @@ pre{background:#fff;border:var(--linea);border-radius:14px;padding:10px;overflow
 @keyframes brinca{from{transform:scale(1.04,.96)}to{transform:translateY(-9px) scale(.98,1.02)}}
 @keyframes ojos{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes cae{to{transform:translate(var(--x),110vh)}}
-@keyframes baston{to{background-position:45.25px 0}}
 @keyframes tiembla{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
 @keyframes tapa{to{transform:translate(90px,-210px) rotate(70deg);opacity:0}}
 @keyframes salto{30%{transform:scale(1.15,.8)}60%{transform:scale(.9,1.15)}}
@@ -109,21 +115,27 @@ pre{background:#fff;border:var(--linea);border-radius:14px;padding:10px;overflow
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<g id="cara" stroke="none"><g class="ojos"><circle cx="-17" r="6.5" fill="#2b1714"/><circle cx="17" r="6.5" fill="#2b1714"/><circle cx="-15" cy="-2.5" r="2.3" fill="#fff"/><circle cx="19" cy="-2.5" r="2.3" fill="#fff"/></g><ellipse cx="-29" cy="10" rx="8" ry="5" fill="#ff9dbf"/><ellipse cx="29" cy="10" rx="8" ry="5" fill="#ff9dbf"/><path d="M-7 8q3.5 6 7 0q3.5 6 7 0" fill="none" stroke="#2b1714" stroke-width="3" stroke-linecap="round"/></g>
-<symbol id="estrella" viewBox="0 0 100 110"><path d="M50 16q5 0 8 10l6 14 17 2q13 2 5 11L73 65l4 18q1 12-10 7L50 81 33 90q-11 5-10-7l4-18-13-12q-8-9 5-11l17-2 6-14q3-10 8-10z" fill="#fbb416" stroke="none"/><g class="ojos" stroke="none" fill="#2b1714"><circle cx="41" cy="55" r="3"/><circle cx="59" cy="55" r="3"/></g><path d="M46 61q4 5 8 0" fill="none"/></symbol>
-<symbol id="arbol" viewBox="0 0 100 110"><path d="M39 90h22l-3 17H42z" fill="#fbb416"/><path d="M50 14Q42 32 26 40q6 6 12 4Q30 60 14 66q8 7 15 4Q20 84 6 90q44 10 88 0Q80 84 71 70q7 3 15-4Q70 60 62 44q6 2 12-4Q58 32 50 14z" fill="#0fa67f"/><path d="M36 38q8 8 12 0t12 2M26 64q8 9 14 1t14 2 16-2M20 86q8-10 16-1t16-1 16 1 12-2" fill="none" stroke="#fff"/><g stroke="none"><circle cx="50" cy="31" r="3.5" fill="#e8252b"/><circle cx="37" cy="53" r="3.5" fill="#fbb416"/><circle cx="62" cy="55" r="3.5" fill="#e8252b"/><circle cx="30" cy="76" r="3.5" fill="#e8252b"/><circle cx="52" cy="75" r="3.5" fill="#fbb416"/><circle cx="72" cy="78" r="3.5" fill="#e8252b"/></g><path d="M50 2l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#fff"/></symbol>
-<symbol id="campana" viewBox="0 0 100 110"><circle cx="50" cy="96" r="9" fill="#e8252b"/><path d="M50 26c25 0 26 24 28 42q2 13 14 18 3 8-6 9H14q-9-1-6-9 12-5 14-18c2-18 3-42 28-42z" fill="#fbb416"/><path d="M18 82q32 8 64 0M30 62q6-14 11-2t11-1 11 0 9-2" fill="none" stroke="#fff"/><path d="M50 22L36 42l-7-8zM50 22l14 20 7-8z" fill="#fff"/><path d="M50 22Q32 2 26 10q-5 18 24 12zM50 22Q68 2 74 10q5 18-24 12z" fill="#e8252b"/><circle cx="50" cy="21" r="6" fill="#e8252b"/></symbol>
-<symbol id="regaloV" viewBox="0 0 100 110"><path d="M16 46h68l-5 58H21z" fill="#0fa67f"/><path d="M44 46h12v58H44z" fill="#fbb416"/><path d="M10 32h80v16H10z" fill="#0fa67f"/><path d="M43 32h14v16H43z" fill="#fbb416"/><g fill="#fff" stroke="none"><circle cx="30" cy="60" r="2.6"/><circle cx="34" cy="78" r="2.6"/><circle cx="29" cy="94" r="2.6"/><circle cx="68" cy="60" r="2.6"/><circle cx="66" cy="80" r="2.6"/><circle cx="71" cy="94" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="76" cy="40" r="2.6"/></g><path d="M50 32Q26 24 22 12q8-10 28 20zM50 32q24-8 28-20-8-10-28 20zM50 32Q38 10 50 4q12 6 0 28z" fill="#e8252b"/></symbol>
-<symbol id="regaloO" viewBox="0 0 100 110"><path d="M16 46h68l-5 58H21z" fill="#fbb416"/><path d="M44 46h12v58H44z" fill="#e8252b"/><path d="M10 32h80v16H10z" fill="#fbb416"/><path d="M43 32h14v16H43z" fill="#e8252b"/><g fill="#fff" stroke="none"><circle cx="30" cy="60" r="2.6"/><circle cx="34" cy="78" r="2.6"/><circle cx="29" cy="94" r="2.6"/><circle cx="68" cy="60" r="2.6"/><circle cx="66" cy="80" r="2.6"/><circle cx="71" cy="94" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="76" cy="40" r="2.6"/></g><path d="M50 32Q26 24 22 12q8-10 28 20zM50 32q24-8 28-20-8-10-28 20zM50 32Q38 10 50 4q12 6 0 28z" fill="#0fa67f"/></symbol>
-<symbol id="bota" viewBox="0 0 100 110"><path d="M28 24h44v40q18 4 22 20 2 20-16 20H34Q8 104 14 82 26 68 28 24z" fill="#e8252b"/><path d="M14 82q18 2 20 22Q8 104 14 82zM78 66q-10 14-2 38 20 0 18-20-4-14-16-18z" fill="#0fa67f"/><g fill="#fff" stroke="none"><circle cx="38" cy="40" r="2.6"/><circle cx="62" cy="38" r="2.6"/><circle cx="36" cy="72" r="2.6"/><circle cx="50" cy="90" r="2.6"/><circle cx="64" cy="78" r="2.6"/></g><path d="M50 60q-6-12-18-8 2 10 18 8zM50 60q6-12 18-8-2 10-18 8z" fill="#0fa67f"/><circle cx="47" cy="63" r="4" fill="#fff"/><circle cx="54" cy="63" r="4" fill="#fff"/><path d="M26 30q-10-2-6-11 2-8 10-6 4-9 13-5 8-7 15 0 9-3 12 5 10 0 9 9 0 9-9 8-5 6-11 1-6 6-12 0-6 5-11 0-5 4-10-1z" fill="#fff"/></symbol>
-<symbol id="oso" viewBox="0 0 100 110"><circle cx="26" cy="14" r="11" fill="#a85a3a"/><circle cx="74" cy="14" r="11" fill="#a85a3a"/><circle cx="26" cy="15" r="5.5" fill="#fde2a4"/><circle cx="74" cy="15" r="5.5" fill="#fde2a4"/><ellipse cx="19" cy="66" rx="10" ry="14" transform="rotate(40 19 66)" fill="#a85a3a"/><ellipse cx="81" cy="66" rx="10" ry="14" transform="rotate(-40 81 66)" fill="#a85a3a"/><ellipse cx="50" cy="78" rx="29" ry="28" fill="#a85a3a"/><ellipse cx="50" cy="82" rx="17" ry="18" fill="#fde2a4"/><circle cx="27" cy="97" r="12" fill="#a85a3a"/><circle cx="73" cy="97" r="12" fill="#a85a3a"/><circle cx="27" cy="98" r="6.5" fill="#fde2a4"/><circle cx="73" cy="98" r="6.5" fill="#fde2a4"/><ellipse cx="50" cy="34" rx="34" ry="27" fill="#a85a3a"/><ellipse cx="50" cy="43" rx="13" ry="10" fill="#fde2a4"/><path d="M42 13q3 8 6 1t6 0 5-1" fill="none"/><g class="ojos" stroke="none" fill="#2b1714"><circle cx="35" cy="33" r="4"/><circle cx="65" cy="33" r="4"/></g><g stroke="none" fill="#ff9dbf"><circle cx="26" cy="42" r="5.5"/><circle cx="74" cy="42" r="5.5"/></g><ellipse cx="50" cy="39" rx="4.5" ry="3" fill="#2b1714"/><path d="M45 46q5 5 10 0" fill="none"/><path d="M50 66L30 56q-6 11 0 22zM50 66l20-10q6 11 0 22zM48 68l-9 18 8 1 5-17zM52 68l9 18-8 1-5-17z" fill="#0fa67f"/><circle cx="50" cy="67" r="6" fill="#0fa67f"/></symbol>
-<symbol id="bola" viewBox="0 0 100 110"><ellipse cx="50" cy="10" rx="6" ry="8" fill="none"/><path d="M40 16h20v14H40z" fill="#fbb416"/><circle cx="50" cy="66" r="39" fill="#0fa67f"/><path d="M15 50q35 14 70 0l3 8q-38 16-76 0zM12 76q38 14 76 0l-4 9q-34 12-68 0z" fill="#e8252b"/><path d="M50 46l6 12 14 2-10 9 3 14-13-7-13 7 3-14-10-9 14-2z" fill="#fff"/><g fill="#fff" stroke="none"><circle cx="32" cy="40" r="2.4"/><circle cx="50" cy="36" r="2.4"/><circle cx="68" cy="40" r="2.4"/><circle cx="36" cy="96" r="2.4"/><circle cx="50" cy="98" r="2.4"/><circle cx="64" cy="96" r="2.4"/></g></symbol>
-<symbol id="noel" viewBox="0 0 100 110"><ellipse cx="50" cy="52" rx="30" ry="25" fill="#ffdcae"/><path d="M20 50q-14 4-13 16-7 9 2 17 0 12 13 12 5 11 17 8 11 8 22 0 12 3 17-8 13 0 13-12 9-8 2-17 1-12-13-16-3 14-14 13-10-8-16-1-6-7-16 1-11 1-14-13z" fill="#fff"/><path d="M36 84q5-10 10 0t10 0 9-1" fill="none"/><path d="M50 63Q38 56 24 66q8 9 26 1 18 8 26-1-14-10-26-3z" fill="#fff"/><path d="M45 69q5 9 10 0z" fill="#2b1714"/><path d="M31 49q5-6 10 0M59 49q5-6 10 0" fill="none"/><g stroke="none" fill="#ff9dbf"><circle cx="28" cy="57" r="5"/><circle cx="72" cy="57" r="5"/></g><circle cx="50" cy="57" r="6" fill="#e8252b"/><path d="M22 34Q24 8 50 8q26 2 28 26z" fill="#e8252b"/><path d="M19 42q-6-10 6-12 25-6 50 0 12 2 6 12-31-8-62 0z" fill="#fff"/><circle cx="50" cy="8" r="7" fill="#fff"/></symbol>
+<g id="cara" stroke="none"><g class="ojos"><circle cx="-17" r="6.5" fill="#3a1c14"/><circle cx="17" r="6.5" fill="#3a1c14"/><circle cx="-15" cy="-2.5" r="2.3" fill="#fff"/><circle cx="19" cy="-2.5" r="2.3" fill="#fff"/></g><ellipse cx="-29" cy="10" rx="8" ry="5" fill="#f59a94"/><ellipse cx="29" cy="10" rx="8" ry="5" fill="#f59a94"/><path d="M-7 8q3.5 6 7 0q3.5 6 7 0" fill="none" stroke="#3a1c14" stroke-width="3" stroke-linecap="round"/></g>
+<symbol id="estrella" viewBox="0 0 100 110"><path d="M50 16q5 0 8 10l6 14 17 2q13 2 5 11L73 65l4 18q1 12-10 7L50 81 33 90q-11 5-10-7l4-18-13-12q-8-9 5-11l17-2 6-14q3-10 8-10z" fill="#f0b43c" stroke="none"/><g class="ojos" stroke="none" fill="#3a1c14"><circle cx="41" cy="55" r="3"/><circle cx="59" cy="55" r="3"/></g><path d="M46 61q4 5 8 0" fill="none"/></symbol>
+<symbol id="arbol" viewBox="0 0 100 110"><path d="M39 90h22l-3 17H42z" fill="#f0b43c"/><path d="M50 14Q42 32 26 40q6 6 12 4Q30 60 14 66q8 7 15 4Q20 84 6 90q44 10 88 0Q80 84 71 70q7 3 15-4Q70 60 62 44q6 2 12-4Q58 32 50 14z" fill="#2e8b5e"/><path d="M36 38q8 8 12 0t12 2M26 64q8 9 14 1t14 2 16-2M20 86q8-10 16-1t16-1 16 1 12-2" fill="none" stroke="#fff"/><g stroke="none"><circle cx="50" cy="31" r="3.5" fill="#d02a33"/><circle cx="37" cy="53" r="3.5" fill="#f0b43c"/><circle cx="62" cy="55" r="3.5" fill="#d02a33"/><circle cx="30" cy="76" r="3.5" fill="#d02a33"/><circle cx="52" cy="75" r="3.5" fill="#f0b43c"/><circle cx="72" cy="78" r="3.5" fill="#d02a33"/></g><path d="M50 2l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#fff"/></symbol>
+<symbol id="campana" viewBox="0 0 100 110"><circle cx="50" cy="96" r="9" fill="#d02a33"/><path d="M50 26c25 0 26 24 28 42q2 13 14 18 3 8-6 9H14q-9-1-6-9 12-5 14-18c2-18 3-42 28-42z" fill="#f0b43c"/><path d="M18 82q32 8 64 0M30 62q6-14 11-2t11-1 11 0 9-2" fill="none" stroke="#fff"/><path d="M50 22L36 42l-7-8zM50 22l14 20 7-8z" fill="#fff"/><path d="M50 22Q32 2 26 10q-5 18 24 12zM50 22Q68 2 74 10q5 18-24 12z" fill="#d02a33"/><circle cx="50" cy="21" r="6" fill="#d02a33"/></symbol>
+<symbol id="regaloV" viewBox="0 0 100 110"><path d="M16 46h68l-5 58H21z" fill="#2e8b5e"/><path d="M44 46h12v58H44z" fill="#f0b43c"/><path d="M10 32h80v16H10z" fill="#2e8b5e"/><path d="M43 32h14v16H43z" fill="#f0b43c"/><g fill="#fff" stroke="none"><circle cx="30" cy="60" r="2.6"/><circle cx="34" cy="78" r="2.6"/><circle cx="29" cy="94" r="2.6"/><circle cx="68" cy="60" r="2.6"/><circle cx="66" cy="80" r="2.6"/><circle cx="71" cy="94" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="76" cy="40" r="2.6"/></g><path d="M50 32Q26 24 22 12q8-10 28 20zM50 32q24-8 28-20-8-10-28 20zM50 32Q38 10 50 4q12 6 0 28z" fill="#d02a33"/></symbol>
+<symbol id="regaloO" viewBox="0 0 100 110"><path d="M16 46h68l-5 58H21z" fill="#f0b43c"/><path d="M44 46h12v58H44z" fill="#d02a33"/><path d="M10 32h80v16H10z" fill="#f0b43c"/><path d="M43 32h14v16H43z" fill="#d02a33"/><g fill="#fff" stroke="none"><circle cx="30" cy="60" r="2.6"/><circle cx="34" cy="78" r="2.6"/><circle cx="29" cy="94" r="2.6"/><circle cx="68" cy="60" r="2.6"/><circle cx="66" cy="80" r="2.6"/><circle cx="71" cy="94" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="76" cy="40" r="2.6"/></g><path d="M50 32Q26 24 22 12q8-10 28 20zM50 32q24-8 28-20-8-10-28 20zM50 32Q38 10 50 4q12 6 0 28z" fill="#2e8b5e"/></symbol>
+<symbol id="bota" viewBox="0 0 100 110"><path d="M28 24h44v40q18 4 22 20 2 20-16 20H34Q8 104 14 82 26 68 28 24z" fill="#d02a33"/><path d="M14 82q18 2 20 22Q8 104 14 82zM78 66q-10 14-2 38 20 0 18-20-4-14-16-18z" fill="#2e8b5e"/><g fill="#fff" stroke="none"><circle cx="38" cy="40" r="2.6"/><circle cx="62" cy="38" r="2.6"/><circle cx="36" cy="72" r="2.6"/><circle cx="50" cy="90" r="2.6"/><circle cx="64" cy="78" r="2.6"/></g><path d="M50 60q-6-12-18-8 2 10 18 8zM50 60q6-12 18-8-2 10-18 8z" fill="#2e8b5e"/><circle cx="47" cy="63" r="4" fill="#fff"/><circle cx="54" cy="63" r="4" fill="#fff"/><path d="M26 30q-10-2-6-11 2-8 10-6 4-9 13-5 8-7 15 0 9-3 12 5 10 0 9 9 0 9-9 8-5 6-11 1-6 6-12 0-6 5-11 0-5 4-10-1z" fill="#fff"/></symbol>
+<symbol id="oso" viewBox="0 0 100 110"><circle cx="26" cy="14" r="11" fill="#a85a3a"/><circle cx="74" cy="14" r="11" fill="#a85a3a"/><circle cx="26" cy="15" r="5.5" fill="#fde2a4"/><circle cx="74" cy="15" r="5.5" fill="#fde2a4"/><ellipse cx="19" cy="66" rx="10" ry="14" transform="rotate(40 19 66)" fill="#a85a3a"/><ellipse cx="81" cy="66" rx="10" ry="14" transform="rotate(-40 81 66)" fill="#a85a3a"/><ellipse cx="50" cy="78" rx="29" ry="28" fill="#a85a3a"/><ellipse cx="50" cy="82" rx="17" ry="18" fill="#fde2a4"/><circle cx="27" cy="97" r="12" fill="#a85a3a"/><circle cx="73" cy="97" r="12" fill="#a85a3a"/><circle cx="27" cy="98" r="6.5" fill="#fde2a4"/><circle cx="73" cy="98" r="6.5" fill="#fde2a4"/><ellipse cx="50" cy="34" rx="34" ry="27" fill="#a85a3a"/><ellipse cx="50" cy="43" rx="13" ry="10" fill="#fde2a4"/><path d="M42 13q3 8 6 1t6 0 5-1" fill="none"/><g class="ojos" stroke="none" fill="#3a1c14"><circle cx="35" cy="33" r="4"/><circle cx="65" cy="33" r="4"/></g><g stroke="none" fill="#f59a94"><circle cx="26" cy="42" r="5.5"/><circle cx="74" cy="42" r="5.5"/></g><ellipse cx="50" cy="39" rx="4.5" ry="3" fill="#3a1c14"/><path d="M45 46q5 5 10 0" fill="none"/><path d="M50 66L30 56q-6 11 0 22zM50 66l20-10q6 11 0 22zM48 68l-9 18 8 1 5-17zM52 68l9 18-8 1-5-17z" fill="#2e8b5e"/><circle cx="50" cy="67" r="6" fill="#2e8b5e"/></symbol>
+<symbol id="bola" viewBox="0 0 100 110"><ellipse cx="50" cy="10" rx="6" ry="8" fill="none"/><path d="M40 16h20v14H40z" fill="#f0b43c"/><circle cx="50" cy="66" r="39" fill="#2e8b5e"/><path d="M15 50q35 14 70 0l3 8q-38 16-76 0zM12 76q38 14 76 0l-4 9q-34 12-68 0z" fill="#d02a33"/><path d="M50 46l6 12 14 2-10 9 3 14-13-7-13 7 3-14-10-9 14-2z" fill="#fff"/><g fill="#fff" stroke="none"><circle cx="32" cy="40" r="2.4"/><circle cx="50" cy="36" r="2.4"/><circle cx="68" cy="40" r="2.4"/><circle cx="36" cy="96" r="2.4"/><circle cx="50" cy="98" r="2.4"/><circle cx="64" cy="96" r="2.4"/></g></symbol>
+<symbol id="noel" viewBox="0 0 100 110"><ellipse cx="50" cy="52" rx="30" ry="25" fill="#ffdcae"/><path d="M20 50q-14 4-13 16-7 9 2 17 0 12 13 12 5 11 17 8 11 8 22 0 12 3 17-8 13 0 13-12 9-8 2-17 1-12-13-16-3 14-14 13-10-8-16-1-6-7-16 1-11 1-14-13z" fill="#fff"/><path d="M36 84q5-10 10 0t10 0 9-1" fill="none"/><path d="M50 63Q38 56 24 66q8 9 26 1 18 8 26-1-14-10-26-3z" fill="#fff"/><path d="M45 69q5 9 10 0z" fill="#3a1c14"/><path d="M31 49q5-6 10 0M59 49q5-6 10 0" fill="none"/><g stroke="none" fill="#f59a94"><circle cx="28" cy="57" r="5"/><circle cx="72" cy="57" r="5"/></g><circle cx="50" cy="57" r="6" fill="#d02a33"/><path d="M22 34Q24 8 50 8q26 2 28 26z" fill="#d02a33"/><path d="M19 42q-6-10 6-12 25-6 50 0 12 2 6 12-31-8-62 0z" fill="#fff"/><circle cx="50" cy="8" r="7" fill="#fff"/></symbol>
+<symbol id="d-cereza" viewBox="0 0 40 40"><path d="M13 26Q14 12 27 5M28 25Q28 14 27 5" fill="none" stroke="#1f6b4c" stroke-width="2.6"/><path d="M27 6q-12-6-15 3 9 4 15-3z" fill="#2e8b5e"/><circle cx="12" cy="28" r="8.5" fill="#d3142c"/><circle cx="28" cy="29" r="8.5" fill="#d02a33"/><path d="M8 25q1-3 4-3M24 26q1-3 4-3" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+<symbol id="d-fresa" viewBox="0 0 40 40"><path d="M20 37Q5 26 6 15q3-7 14-5 11-2 14 5 1 11-14 22z" fill="#f0344a"/><path d="M20 12q-8 5-12 0 4-5 9-4l-2-5 5 3 5-3-2 5q5-1 9 4-4 5-12 0z" fill="#2e8b5e"/><g fill="#ffe08a" stroke="none"><circle cx="13" cy="20" r="1.5"/><circle cx="20" cy="19" r="1.5"/><circle cx="27" cy="20" r="1.5"/><circle cx="16" cy="26" r="1.5"/><circle cx="24" cy="26" r="1.5"/><circle cx="20" cy="31" r="1.5"/></g></symbol>
+<symbol id="d-baston" viewBox="0 0 40 40"><g transform="rotate(18 20 20)" fill="none" stroke-linecap="round"><path d="M15 36V13q0-8 7-8t7 8" stroke="#3a1c14" stroke-width="9.5"/><path d="M15 36V13q0-8 7-8t7 8" stroke="#fff" stroke-width="6.5"/><path d="M15 36V13q0-8 7-8t7 8" stroke="#d02a33" stroke-width="6.5" stroke-dasharray="4.5 4.5" stroke-linecap="butt"/></g></symbol>
+<symbol id="d-menta" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fff"/><g id="gajos" fill="#d02a33" stroke="none"><path d="M20 20Q18 11 24 6.6 31 9 32.300 15 26 14 20 20z"/><path d="M20 20Q18 11 24 6.600 31 9 32.300 15 26 14 20 20z" transform="rotate(90 20 20)"/><path d="M20 20Q18 11 24 6.600 31 9 32.300 15 26 14 20 20z" transform="rotate(180 20 20)"/><path d="M20 20Q18 11 24 6.600 31 9 32.300 15 26 14 20 20z" transform="rotate(270 20 20)"/></g><circle cx="20" cy="20" r="15" fill="none"/></symbol>
+<symbol id="d-gomita" viewBox="0 0 40 40"><path d="M7 30Q7 8 20 8t13 22q0 4-5 4H12q-5 0-5-4z" fill="#2e8b5e"/><path d="M12 22q1-8 6-9" fill="none" stroke="#fff" stroke-width="2.4"/><g fill="#fff" stroke="none"><circle cx="23" cy="17" r="1.2"/><circle cx="27" cy="24" r="1.2"/><circle cx="19" cy="25" r="1.200"/><circle cx="14" cy="29" r="1.2"/><circle cx="24" cy="30" r="1.2"/></g></symbol>
+<symbol id="d-monito" viewBox="0 0 40 40"><path d="M20 3a8 8 0 0 1 6 13q9-2 10 3t-9 6q1 4 4 8t-3 5-8-7q-5 8-8 7t-3-5 4-8q-10-1-9-6t10-3a8 8 0 0 1 6-13z" fill="#a85a3a"/><circle cx="17" cy="10" r="1.3" fill="#3a1c14" stroke="none"/><circle cx="23" cy="10" r="1.3" fill="#3a1c14" stroke="none"/><path d="M17.500 13q2.500 2.500 5 0" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="20" cy="20" r="1.600" fill="#d02a33" stroke="none"/><circle cx="20" cy="25" r="1.600" fill="#f0b43c" stroke="none"/></symbol>
 </defs></svg>
 <div class="tira" aria-hidden="true"><div></div></div>
 <header><h1>Amigo secreto</h1></header>
 <div class="lado" aria-hidden="true"></div><div class="lado der" aria-hidden="true"></div>
-<main><div id="marco"><section id="card"></section></div><button id="son" type="button" aria-pressed="true">Sonido: sí</button></main>
+<main><div id="marco"><svg id="galleta" aria-hidden="true"></svg><section id="card"></section></div><button id="son" type="button" aria-pressed="true">Sonido: sí</button></main>
 
 <div class="tira rev" aria-hidden="true"><div></div></div>
 
@@ -158,8 +170,14 @@ const cancion=()=>[[659,0],[659,.2],[659,.4],[659,.8],[659,1],[659,1.2],[659,1.6
 const pintaSon=()=>{$('#son').textContent='Sonido: '+(suena?'sí':'no');$('#son').setAttribute('aria-pressed',suena)};
 $('#son').onclick=()=>{suena=!suena;guarda('as-son',suena);pintaSon();if(suena)nota(880);else{ctx?.close();ctx=null}};pintaSon();
 
+/* un color distinto por persona */
+const COLORES=['#c8232c','#f0b43c','#1f6b4c','#f4a6a0','#2d4a7c','#e8793a','#9fd0b0','#6d3b7a','#a8d3e6','#7a4320','#fbe9b4','#a81e5b','#a3b04a','#4590a8','#d9b8e0','#3a1c14','#f7c9a0','#8a1c2b','#ffffff','#c98a5a','#5c6b2a','#ee6c6c','#9a9a94','#172f4f'];
+const color=i=>COLORES[i]||`hsl(${i*137.5%360} 65% ${i%2?38:78}%)`;
+const tinta=c=>{if(c[0]!=='#')return c.includes('38%')?'#fff':'#3a1c14';const l=[1,3,5].map(x=>{const v=parseInt(c.slice(x,x+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),y=.2126*l[0]+.7152*l[1]+.0722*l[2];return 1.05/(y+.05)>(y+.05)/.061?'#fff':'#3a1c14'};
+const pinto=i=>{const c=color(Number.isInteger(i)&&i>=0&&i<999?i:0);return `background:${c};color:${tinta(c)}`};
+
 /* dibujos, nieve y confeti */
-{const f=a=>a.map(n=>`<svg class="dib"><use href="#${n}"/></svg>`).join(''),t=['arbol','campana','regaloV','estrella','bota','regaloO','oso','bola','noel','estrella'];
+{const f=a=>a.map(n=>`<svg class="dib"><use class="orla" href="#${n}"/><use href="#${n}"/></svg>`).join(''),t=['arbol','campana','regaloV','estrella','bota','regaloO','oso','bola','noel','estrella'];
  const tiras=document.querySelectorAll('.tira div'),lados=document.querySelectorAll('.lado');
  tiras[0].innerHTML=f([...t.slice(5),...t,...t,...t.slice(0,5)]);tiras[1].innerHTML=f([...t,...t,...t]);
  lados[0].innerHTML=f(['noel','bola','oso']);lados[1].innerHTML=f(['campana','bota','arbol'])}
@@ -167,7 +185,38 @@ if(!quieto)for(let i=0;i<34;i++){const d=document.createElement('i'),t=5+Math.ra
 function confeti(){if(quieto)return;const c=['#e5384f','#ffd25e','#3fa67c','#ff8fac','#8fdcb8'];
  for(let i=0;i<90;i++){const d=document.createElement('i'),a=Math.random()*6.28,r=140+Math.random()*420,t=9+Math.random()*12;d.className='papel';d.style.cssText=`width:${t}px;height:${t}px;background:${c[i%5]};border-radius:${i%3?'50%':'3px'};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r+160}px;--r:${Math.random()*900}deg`;document.body.append(d);setTimeout(()=>d.remove(),2500)}}
 
-const caja=`<svg id="caja" viewBox="0 0 240 230" aria-hidden="true"><rect x="28" y="92" width="184" height="128" rx="20" fill="#e8252b"/><rect x="104" y="92" width="32" height="128" fill="#fbb416"/><rect x="60" y="128" width="120" height="60" rx="30" fill="#eef7dc"/><use href="#cara" transform="translate(120 152) scale(1.25)"/><g class="tapa"><path d="M118 56Q60-6 42 28q-10 28 76 28zM122 56Q180-6 198 28q10 28-76 28z" fill="#0fa67f"/><path d="M118 54Q78 16 62 32q-4 16 56 22zM122 54q40-38 56-22q4 16-56 22z" fill="#8ce0c4"/><rect x="16" y="56" width="208" height="42" rx="16" fill="#e8252b"/><rect x="102" y="56" width="36" height="42" fill="#fbb416"/><circle cx="120" cy="54" r="15" fill="#0fa67f"/></g></svg>`;
+/* la galleta se dibuja al tamaño del recuadro; si tocas un dulce, te lo comes */
+{const g=$('#galleta'),marco=$('#marco');
+ const nube=(W,H,m,paso,al)=>{const c=paso*.62,lado=(l,dx,dy)=>{const n=Math.max(2,Math.round(l/paso)),d=l/n;return `a${d/2} ${al} ${dy?90:0} 0 1 ${dx*d} ${dy*d}`.repeat(n)},w=W-2*m-2*c,h=H-2*m-2*c,r=c*.8;
+  return `M${m+c} ${m}${lado(w,1,0)}a${r} ${r} 0 1 1 ${c} ${c}${lado(h,0,1)}a${r} ${r} 0 1 1 ${-c} ${c}${lado(w,-1,0)}a${r} ${r} 0 1 1 ${-c} ${-c}${lado(h,0,-1)}a${r} ${r} 0 1 1 ${c} ${-c}z`};
+ const tipos=['cereza','baston','fresa','menta','monito','gomita'],chis=['#d02a33','#f0b43c','#a8d3e6','#f4a6a0','#fff','#2e8b5e','#b98bc9','#e8793a'];
+ let antes='';
+ const hornea=()=>{const W=marco.offsetWidth,H=marco.offsetHeight,k=W+'x'+H;if(!W||k===antes)return;antes=k;
+  const p=W<440?32:46,paso=W<440?46:62,m=p*.37,al=p*.35,base=nube(W,H,m,paso,al);
+  let sem=7;const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
+  const filo=`stroke="#7a4320" stroke-width="${p<40?3:4}" stroke-linejoin="round"`; // el mismo filito café por fuera y por dentro
+  // hueco de adentro: mismas ondas que afuera, y la galleta queda encima del recuadro crema
+  const mi=p*.74,ond=(l,dx,dy)=>{const n=Math.max(2,Math.round(l/paso)),d=l/n;return `a${d/2} ${al} ${dy?90:0} 0 0 ${dx*d} ${dy*d}`.repeat(n)},hw=W-2*mi,hh=H-2*mi;
+  const hueco=`M${mi} ${mi}${ond(hw,1,0)}${ond(hh,0,1)}${ond(hw,-1,0)}${ond(hh,0,-1)}z`;
+  let s=`<path d="${base}${hueco}" fill="#c67f45" fill-rule="evenodd" ${filo}/>`;
+  /* se decora la mitad izquierda y se refleja: los dos lados quedan iguales */
+  const e=p*.56,t=p*.86,x0=p*1.05,w=W/2-x0,h=H-2*x0,per=[[p*.6,p*.6],[p*.6,H-p*.6]];
+  const na=Math.max(1,Math.round(w/(paso*1.45))),nl=Math.max(2,Math.round(h/(paso*1.45)));
+  for(let i=1;i<=na;i++){const x=p*.6+(W/2-p*.6)*i/na;if(i<na){per.push([x,e]);per.push([x,H-e])}}
+  for(let i=1;i<nl;i++)per.push([e,p*.6+(H-p*1.2)*i/nl]);
+  const pon=([x,y],i)=>`<svg class="dulce" x="${x-t/2}" y="${y-t/2}" width="${t}" height="${t}"><use href="#d-${tipos[i%6]}"/></svg>`,centro=[[W/2,e],[W/2,H-e]];
+  let mitad='';
+  for(let d=0;d<2*w+h;d+=p<40?7:8){const q=(az()-.5)*p*.6,a=d<w?[x0+d,e+q]:d<w+h?[e+q,x0+d-w]:[x0+d-w-h,H-e+q];
+   if([...per,...centro].some(b=>Math.hypot(b[0]-a[0],b[1]-a[1])<t*.56))continue;
+   mitad+=`<rect x="-4" y="-1.5" width="8" height="3" rx="1.5" fill="${chis[Math.floor(az()*8)]}" transform="translate(${a[0]} ${a[1]}) rotate(${Math.floor(az()*180)})"/>`}
+  mitad+=per.map(pon).join('');
+  s+=`<g>${mitad}</g><g transform="translate(${W} 0) scale(-1 1)">${mitad}</g>${pon(centro[0],5)}${pon(centro[1],5)}`;
+  g.innerHTML=s};
+ g.onclick=ev=>{const d=ev.target.closest?.('.dulce');if(!d||d.classList.contains('comido'))return;d.classList.add('comido');[190,260,170].forEach((f,i)=>nota(f,i*.07,.06));setTimeout(()=>d.classList.remove('comido'),4000);
+  if(!quieto)for(let i=0;i<12;i++){const c=document.createElement('i');c.className='papel';c.style.cssText=`left:${ev.clientX}px;top:${ev.clientY}px;width:7px;height:7px;border-radius:40%;background:${i%2?'#a9622d':chis[i%8]};--x:${Math.random()*120-60}px;--y:${Math.random()*90+10}px;--r:200deg;animation-duration:.9s`;document.body.append(c);setTimeout(()=>c.remove(),950)}};
+ const ro=new ResizeObserver(hornea);ro.observe(marco);hornea()}
+
+const caja=`<svg id="caja" viewBox="0 0 240 230" aria-hidden="true"><rect x="28" y="92" width="184" height="128" rx="20" fill="#d02a33"/><rect x="104" y="92" width="32" height="128" fill="#f0b43c"/><rect x="60" y="128" width="120" height="60" rx="30" fill="#ffe9d6"/><use href="#cara" transform="translate(120 152) scale(1.25)"/><g class="tapa"><path d="M118 56Q60-6 42 28q-10 28 76 28zM122 56Q180-6 198 28q10 28-76 28z" fill="#2e8b5e"/><path d="M118 54Q78 16 62 32q-4 16 56 22zM122 54q40-38 56-22q4 16-56 22z" fill="#9fd0b0"/><rect x="16" y="56" width="208" height="42" rx="16" fill="#d02a33"/><rect x="102" y="56" width="36" height="42" fill="#f0b43c"/><circle cx="120" cy="54" r="15" fill="#2e8b5e"/></g></svg>`;
 
 /* el sorteo: nadie se saca a sí mismo, nadie se repite y se respetan los "no se pueden tocar" */
 function sortear(n,x){
@@ -207,7 +256,7 @@ const valor=el=>+el.value.replace(/\D/g,'');
 
 /* ---------- panel del administrador ---------- */
 const REGLAS='{\n  "rules": {\n    "amigo": {\n      "$juego": {\n        ".read": true,\n        ".write": true\n      }\n    }\n  }\n}';
-const adm=Object.assign({n:lee('as-borrador')||[],m:MIN,e:'',q:'',x:[],f:''},lee('as-adm'));
+const adm=Object.assign({n:lee('as-borrador')||[],m:MIN,e:'',q:'',x:[],f:'',c:{}},lee('as-adm'));
 if(!adm.f)adm.f='https://amigo-secreto-6c9d1-default-rtdb.firebaseio.com';
 const salvaAdm=()=>guarda('as-adm',adm);
 function panel(){
@@ -231,9 +280,11 @@ function panel(){
   $('#reg').onchange=()=>{adm.q=$('#reg').value.trim();salvaAdm()};$('#fb').onchange=()=>{adm.f=$('#fb').value.trim();salvaAdm()};
   const dice=t=>$('#err').textContent=t;
   const pinta=()=>{
-    $('#ch').innerHTML=adm.n.map((n,i)=>`<li class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></li>`).join('');
+    for(const n of Object.keys(adm.c))if(!adm.n.includes(n))delete adm.c[n];
+    for(const n of adm.n)if(!Number.isInteger(adm.c[n])){const u=Object.values(adm.c),t=Math.max(COLORES.length,adm.n.length),l=[...Array(t).keys()].filter(x=>!u.includes(x)),c=l.filter(x=>x<16),b=c.length?c:l.filter(x=>x<COLORES.length),z=b.length?b:l;adm.c[n]=z[Math.floor(Math.random()*z.length)]}
+    $('#ch').innerHTML=adm.n.map((n,i)=>`<li class="chip" style="${pinto(adm.c[n])}">${esc(n)}<button type="button" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></li>`).join('');
     adm.x=adm.x.filter(p=>p.every(z=>adm.n.includes(z)));
-    $('#cx2').innerHTML=adm.x.map((p,i)=>`<li class="chip">${esc(p[0])} y ${esc(p[1])}<button type="button" data-i="${i}" aria-label="Quitar pareja">✕</button></li>`).join('');
+    $('#cx2').innerHTML=adm.x.map((p,i)=>`<li class="chip" style="background:#fff">${esc(p[0])} y ${esc(p[1])}<button type="button" data-i="${i}" aria-label="Quitar pareja">✕</button></li>`).join('');
     for(const [id,t] of [['#xa','Elige a alguien'],['#xb','Y a otra persona']]){const v=$(id).value;$(id).innerHTML=`<option value="">${t}</option>`+adm.n.map(n=>`<option>${esc(n)}</option>`).join('');if(adm.n.includes(v))$(id).value=v}
     $('#crear').textContent=adm.n.length?`Crear el sorteo con ${adm.n.length}`:'Crear el sorteo';salvaAdm()};
   const agrega=()=>{let mal='';for(const z of $('#nom').value.split(/[,;\n]/)){const n=z.trim().replace(/\s+/g,' ').slice(0,30);if(!n)continue;if(adm.n.some(b=>norm(b)===norm(n)))mal=`${n} ya está. Ponle un apellido o apodo si es otra persona.`;else adm.n.push(n)}
@@ -262,7 +313,7 @@ function panel(){
     const r=sortear(adm.n,adm.x);
     if(!r)return dice('Con esas parejas no hay forma de repartir a todos. Quita alguna.');
     const id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');
-    const cod=codifica({n:adm.n,r,m:adm.m,e:adm.e,q:adm.q,id,...(f&&{f})});
+    const cod=codifica({n:adm.n,c:adm.n.map(n=>adm.c[n]),r,m:adm.m,e:adm.e,q:adm.q,id,...(f&&{f})});
     guarda('as-cod',cod);cancion();confeti();listo(cod);scrollTo(0,0)};
   pinta();
 }
@@ -283,7 +334,7 @@ function listo(cod){
   const ve=(d,mal)=>{$('#est').textContent=mal?'No hay conexión. Sigo intentando.':al.enlinea?'Se actualiza solo.':'Sin Firebase: solo se ve lo que pase en este aparato.';if(!d)return;
     const c=Object.keys(d).join();if(c===antes&&$('#ge').children.length)return;antes=c;const h=Object.keys(d).length;
     $('#van').textContent=`Ya jugaron ${h} de ${j.n.length}`;$('#bar').style.width=h/j.n.length*100+'%';
-    $('#ge').innerHTML=j.n.map((n,i)=>`<li class="${d[i]?'ok':''}"><i></i><span><b>${esc(n)}</b><small>${d[i]?'Ya sorteó y dejó su deseo':'Falta por entrar'}</small></span>${d[i]?`<button data-i="${i}">Dejar repetir</button>`:''}</li>`).join('')};
+    $('#ge').innerHTML=j.n.map((n,i)=>`<li class="${d[i]?'ok':''}"><i></i><span><b><em style="${pinto(j.c?j.c[i]:i)}">${esc(n)}</em></b><small>${d[i]?'Ya sorteó y dejó su deseo':'Falta por entrar'}</small></span>${d[i]?`<button data-i="${i}">Dejar repetir</button>`:''}</li>`).join('')};
   $('#ge').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='¿Seguro?';return}
     b.disabled=true;try{await al.quita(+b.dataset.i);antes='';vigila(al,ve)}catch{b.disabled=false;b.textContent='Reintentar'}};
   vigila(al,ve);
