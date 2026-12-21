@@ -30,7 +30,7 @@ h2{font-size:31px;text-align:center;color:var(--rojo)}
 header{text-align:center;padding:4px 16px 0}
 h1{font-size:clamp(46px,12.5vw,78px);color:#fff9ee;-webkit-text-stroke:12px #c8232c;paint-order:stroke fill;padding:4px 0;animation:entra .8s cubic-bezier(.3,1.7,.5,1) both}
 #son{display:block;margin:26px auto 0;font-size:15px;background:#fff;color:var(--tinta)}
-@media(min-width:900px){.lado{display:flex;flex-direction:column;justify-content:space-around;position:absolute;top:150px;bottom:150px;left:max(20px,calc(50% - 560px));width:220px}.lado.der{left:auto;right:max(20px,calc(50% - 560px))}.lado .dib{width:136px;height:150px}.lado .dib:nth-child(even){align-self:flex-end}.lado.der .dib:nth-child(even){align-self:flex-start}.lado.der .dib:nth-child(odd){align-self:flex-end}}
+@media(min-width:1060px){.lado{display:flex;flex-direction:column;justify-content:space-around;position:absolute;top:150px;bottom:150px;left:max(20px,calc(50% - 560px));width:220px}.lado.der{left:auto;right:max(20px,calc(50% - 560px))}.lado .dib{width:136px;height:150px}.lado .dib:nth-child(even){align-self:flex-end}.lado.der .dib:nth-child(even){align-self:flex-start}.lado.der .dib:nth-child(odd){align-self:flex-end}}
 .nieve{position:fixed;top:-24px;z-index:5;pointer-events:none;border-radius:50%;background:#fff;animation:cae linear infinite}
 
 /* tarjeta */
@@ -267,23 +267,23 @@ function jugar(cod){
   al.alCerrar=()=>{deja();card.innerHTML=`<h2>Este sorteo se reinició</h2><p class="sub">Pídele al administrador el link nuevo y entra por ahí.</p>${caja}`};
   function instrucciones(){
     deja();
-    const dia=fecha(j.e),pasos=[
-      ['bota','1. Usa tu propio celular','Cada persona juega desde el suyo. No lo prestes ni juegues por otro, porque ahí queda guardado tu amigo secreto.'],
-      ['estrella','2. Escribe tu deseo',`Cuenta qué quieres recibir y de qué monto. El mínimo es ${plata(min)}.`],
-      ['noel','3. Toca tu nombre','Fíjate bien que sea el tuyo, porque se sortea una sola vez.'],
-      ['regaloV','4. Descubre tu amigo secreto','Se abre el regalo y te sale a quién le das y qué quiere recibir.'],
-      ['campana','5. Si todavía no sale su deseo','Es que esa persona no ha entrado. Vuelve más tarde con este mismo link y desde tu mismo celular.'],
-      ['oso','6. Guarda el secreto',`No le cuentes a nadie quién te tocó.${dia?` Entrega el regalo el ${dia}.`:''}`]];
-    card.innerHTML=`<h2>¿Cómo se juega?</h2><p class="sub">Lee estos pasos antes de empezar. Es muy fácil.</p>
+    const pasos=[
+      ['bota','1. Usa tu propio celular','Cada persona entra desde el suyo. No juegues por otra persona.'],
+      ['estrella','2. Escribe tu deseo','Pon qué te gustaría recibir y toca «Guardar».'],
+      ['noel','3. Elige tu nombre','Búscalo en la lista, tócalo y dale a «¡Sortear!». Fíjate bien: solo se puede una vez.'],
+      ['regaloV','4. Mira quién te tocó','Se abre el regalo y sale el nombre de la persona a la que le vas a dar regalo, con lo que quiere recibir.'],
+      ['campana','5. ¿No sale lo que quiere?','Esa persona todavía no ha entrado. Vuelve más tarde a este mismo link, desde tu mismo celular.'],
+      ['oso','6. Guarda el secreto','No le cuentes a nadie quién te tocó.']];
+    card.innerHTML=`<h2>¿Cómo se juega?</h2><p class="sub">Lee esto antes de empezar. Son 6 pasos.</p>
     <ol class="pasos">${pasos.map(([d,t,x])=>`<li><svg class="dib" aria-hidden="true"><use href="#${d}"/></svg><span><b>${t}</b>${esc(x)}</span></li>`).join('')}</ol>
-    ${j.q?`<p class="regla" style="margin-top:10px"><b>Otra condición:</b> ${esc(j.q)}</p>`:''}
+    <h3>Reglas del regalo</h3><p class="regla" style="margin-top:8px;font-size:17px">${reglas(j)}</p>
     <button class="gde" id="emp">${est.yo===null?'¡Entendido, empezar!':'Volver'}</button>`;
     $('#emp').onclick=()=>{nota(784);nota(1047,.12);est.yo===null?deseo():resultado(true);scrollTo(0,0)};
   }
   function deseo(edita){
     deja();const h=act!==null&&act!==est.yo,quien=h?esc(j.n[act]):'',previo=h?suyos():est.borr;
     card.innerHTML=`<h2>${h?(edita?`Cambia el deseo de ${quien}`:`¿Qué quiere recibir ${quien}?`):edita?'Cambia tu deseo':'¿Qué quieres recibir?'}</h2><p class="sub">${h?`Escribe el deseo de ${quien}${edita?'.':' y al guardar se hace su sorteo.'}`:'Cuéntale a tu amigo secreto qué te haría feliz.'}</p><p class="regla">${reglas(j)}</p>
-    <form><label for="des">${h?`El deseo de ${quien}`:'Mi deseo'}</label><textarea id="des" maxlength="300" placeholder="Ej.: medias calienticas, chocolates, un libro"></textarea>
+    <form><label for="des">${h?`El deseo de ${quien}`:'Mi deseo'}</label><textarea id="des" maxlength="300" placeholder="Ej.: un libro, una taza, una gorra"></textarea>
     <label for="mon">Monto mínimo del regalo</label><div class="plata"><b>$</b><input id="mon" inputmode="numeric" autocomplete="off"></div>
     <p class="err" id="err" role="alert"></p><button class="gde" id="gu">${h&&!edita?`Guardar y sortear`:'Guardar'}</button>${edita||h?'<button type="button" class="gde claro" id="vol">Volver</button>':'<button type="button" class="gde claro" id="ins">Ver las instrucciones</button>'}</form>`;
     if($('#ins'))$('#ins').onclick=()=>{instrucciones();scrollTo(0,0)};
@@ -352,7 +352,7 @@ function jugar(cod){
 
 function ejemplo(){
   const cod=codifica({n:['Ana','José','Lucía','Marta'],r:[2,0,3,1],m:MIN,q:'Este es un ejemplo, no el sorteo de verdad.',id:'ejemplo'});
-  guarda('as-y-'+cod,null);guarda('as-d-'+cod,{p2:{d:'Un libro de misterio y chocolates',m:40000},p3:{d:'Medias calienticas',m:30000}});
+  guarda('as-y-'+cod,null);guarda('as-d-'+cod,{p2:{d:'Un libro de misterio',m:40000},p3:{d:'Una taza bonita',m:30000}});
   jugar(cod);
 }
 function inicio(){
