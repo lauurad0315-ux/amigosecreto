@@ -238,10 +238,12 @@ async function pide(u,m='GET',b){const c=new AbortController(),t=setTimeout(()=>
 function almacen(cod){
   const j=decodifica(cod),f=j.f&&j.id&&/^[a-z0-9]+$/.test(j.id)?limpiaUrl(j.f):null,k='as-d-'+cod,base=`${f}/amigo/${j.id}`;
   const sano=o=>{const r={};for(const [c,v] of Object.entries(o||{})){const i=+c.slice(1);if(j.n[i]!==undefined&&v&&typeof v.d==='string')r[i]={d:v.d.slice(0,300),m:Number(v.m)||0}}return r};
-  return{enlinea:!!f,
-    trae:async()=>sano(f?await pide(base+'.json'):lee(k)),
+  const al={enlinea:!!f,
+    trae:async()=>{const o=f?await pide(base+'.json'):lee(k);if(o&&o.fin){al.alCerrar?.();throw Object.assign(new Error(),{fin:true})}return sano(o)},
+    cierra:async()=>{if(f)return pide(base+'.json','PUT',{fin:true});guarda(k,{fin:true})}, // borra los deseos y anula el link
     pon:async(i,v)=>{if(f)return pide(`${base}/p${i}.json`,'PUT',v);guarda(k,{...lee(k),['p'+i]:v})},
     quita:async i=>{if(f)return pide(`${base}/p${i}.json`,'DELETE');const o={...lee(k)};delete o['p'+i];guarda(k,o)}};
+  return al;
 }
 let reloj;const para=()=>clearTimeout(reloj);
 function vigila(al,cada){para();const id={};vigila.id=id;
@@ -255,19 +257,21 @@ const valor=el=>+el.value.replace(/\D/g,'');
 
 /* ---------- panel del administrador ---------- */
 const REGLAS='{\n  "rules": {\n    "amigo": {\n      "$juego": {\n        ".read": true,\n        ".write": true\n      }\n    }\n  }\n}';
-const adm=Object.assign({n:lee('as-borrador')||[],m:MIN,e:'',q:'',x:[],f:'',c:{}},lee('as-adm'));
+const adm=Object.assign({n:lee('as-borrador')||[],m:MIN,e:'',q:'',x:[],h:[],f:'',c:{}},lee('as-adm'));
 if(!adm.f)adm.f='https://amigo-secreto-6c9d1-default-rtdb.firebaseio.com';
 const salvaAdm=()=>guarda('as-adm',adm);
 function panel(){
   deja();
   card.innerHTML=`<h2>Panel del administrador</h2><p class="sub">Pon los nombres y las condiciones. Al final te doy el link para el grupo.</p>
   <h3>Jugadores</h3><form class="fila" id="fn"><input id="nom" aria-label="Nombre del jugador" placeholder="Escribe un nombre" autocomplete="off" maxlength="600"><button>Agregar</button></form>
-  <ul class="chips" id="ch"></ul>
+  <ul class="chips" id="ch"></ul><button type="button" class="claro" id="vacia" style="display:block;margin:14px auto 0;font-size:15px" hidden>Quitar todos los nombres</button>
   <h3>Condiciones</h3>
   <div class="dos"><div><label for="min">Monto mínimo ($)</label><input id="min" inputmode="numeric" autocomplete="off"></div><div><label for="ent">Día de entrega</label><input id="ent" type="date"></div></div>
   <label for="reg">Otra condición (opcional)</label><input id="reg" maxlength="160" autocomplete="off" placeholder="Ej.: nada de sobres con plata">
   <h3>No se pueden tocar entre sí</h3><p>Por ejemplo, parejas o hermanos.</p>
   <form id="fx"><div class="dos"><select id="xa" aria-label="Primera persona"></select><select id="xb" aria-label="Segunda persona"></select></div><button class="claro" style="margin-top:12px">Agregar pareja</button></form><ul class="chips" id="cx2"></ul>
+  <h3>Hijos pequeños</h3><p>Juegan desde el celular de su papá o mamá. Solo a esa persona le sale el botón para jugar por ellos.</p>
+  <form id="fh"><div class="dos"><select id="ha" aria-label="Hijo o hija"></select><select id="hb" aria-label="Papá o mamá"></select></div><button class="claro" style="margin-top:12px">Agregar hijo</button></form><p class="err" id="eh" role="alert" style="min-height:0"></p><ul class="chips" id="hl"></ul>
   <h3>Deseos entre celulares</h3><p>Pega aquí la dirección de tu base de datos de Firebase. Así a cada jugador le aparece el deseo de quien le tocó, y a nadie más.</p>
   <div class="fila" style="margin-top:8px"><input id="fb" aria-label="Dirección de Firebase" inputmode="url" autocomplete="off" placeholder="https://…firebaseio.com"><button id="prueba">Probar</button></div>
   <p class="err" id="ef" role="status"></p>
@@ -282,15 +286,21 @@ function panel(){
     for(const n of Object.keys(adm.c))if(!adm.n.includes(n))delete adm.c[n];
     for(const n of adm.n)if(!Number.isInteger(adm.c[n])){const u=Object.values(adm.c),t=Math.max(COLORES.length,adm.n.length),l=[...Array(t).keys()].filter(x=>!u.includes(x)),c=l.filter(x=>x<16),b=c.length?c:l.filter(x=>x<COLORES.length),z=b.length?b:l;adm.c[n]=z[Math.floor(Math.random()*z.length)]}
     $('#ch').innerHTML=adm.n.map((n,i)=>`<li class="chip" style="${pinto(adm.c[n])}">${esc(n)}<button type="button" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></li>`).join('');
-    adm.x=adm.x.filter(p=>p.every(z=>adm.n.includes(z)));
+    adm.x=adm.x.filter(p=>p.every(z=>adm.n.includes(z)));adm.h=adm.h.filter(p=>p.every(z=>adm.n.includes(z)));
+    $('#hl').innerHTML=adm.h.map((p,i)=>`<li class="chip" style="background:#fff">${esc(p[0])} juega con ${esc(p[1])}<button type="button" data-i="${i}" aria-label="Quitar">✕</button></li>`).join('');
     $('#cx2').innerHTML=adm.x.map((p,i)=>`<li class="chip" style="background:#fff">${esc(p[0])} y ${esc(p[1])}<button type="button" data-i="${i}" aria-label="Quitar pareja">✕</button></li>`).join('');
-    for(const [id,t] of [['#xa','Elige a alguien'],['#xb','Y a otra persona']]){const v=$(id).value;$(id).innerHTML=`<option value="">${t}</option>`+adm.n.map(n=>`<option>${esc(n)}</option>`).join('');if(adm.n.includes(v))$(id).value=v}
-    $('#crear').textContent=adm.n.length?`Crear el sorteo con ${adm.n.length}`:'Crear el sorteo';salvaAdm()};
+    for(const [id,t] of [['#xa','Elige a alguien'],['#xb','Y a otra persona'],['#ha','El hijo o la hija'],['#hb','Su papá o mamá']]){const v=$(id).value;$(id).innerHTML=`<option value="">${t}</option>`+adm.n.map(n=>`<option>${esc(n)}</option>`).join('');if(adm.n.includes(v))$(id).value=v}
+    $('#crear').textContent=adm.n.length?`Crear el sorteo con ${adm.n.length}`:'Crear el sorteo';$('#vacia').hidden=!adm.n.length;salvaAdm()};
+  let vs=false;$('#vacia').onclick=()=>{const b=$('#vacia');if(!vs){vs=true;b.textContent='¿Seguro? Toca otra vez';return}vs=false;b.textContent='Quitar todos los nombres';adm.n=[];adm.x=[];adm.h=[];pinta()};
   const agrega=()=>{let mal='';for(const z of $('#nom').value.split(/[,;\n]/)){const n=z.trim().replace(/\s+/g,' ').slice(0,30);if(!n)continue;if(adm.n.some(b=>norm(b)===norm(n)))mal=`${n} ya está. Ponle un apellido o apodo si es otra persona.`;else adm.n.push(n)}
     $('#nom').value='';dice(mal);nota(mal?220:784);pinta();return !mal};
   $('#fn').onsubmit=e=>{e.preventDefault();agrega();$('#nom').focus()};
   $('#ch').onclick=e=>{const b=e.target.closest('button');if(b){adm.n.splice(+b.dataset.i,1);pinta()}};
   $('#cx2').onclick=e=>{const b=e.target.closest('button');if(b){adm.x.splice(+b.dataset.i,1);pinta()}};
+  $('#hl').onclick=e=>{const b=e.target.closest('button');if(b){adm.h.splice(+b.dataset.i,1);pinta()}};
+  $('#fh').onsubmit=e=>{e.preventDefault();const a=$('#ha').value,b=$('#hb').value,di=t=>$('#eh').textContent=t;if(!a||!b||a===b)return di('Elige al niño y a su papá o mamá.');
+    if(adm.h.some(p=>p[0]===b))return di(`${b} está como hijo, no puede ser el papá o la mamá.`);if(adm.h.some(p=>p[1]===a))return di(`${a} ya está como papá o mamá.`);
+    adm.h=adm.h.filter(p=>p[0]!==a);adm.h.push([a,b]);$('#ha').value=$('#hb').value='';di('');pinta()};
   $('#fx').onsubmit=e=>{e.preventDefault();const a=$('#xa').value,b=$('#xb').value;if(!a||!b||a===b)return dice('Elige dos personas distintas.');
     if(!adm.x.some(p=>p.includes(a)&&p.includes(b)))adm.x.push([a,b]);$('#xa').value=$('#xb').value='';dice('');pinta()};
   $('#cr').onclick=async()=>{try{await navigator.clipboard.writeText(REGLAS);$('#cr').textContent='¡Copiadas!'}catch{$('#cr').textContent='Cópialas a mano'}};
@@ -312,7 +322,7 @@ function panel(){
     const r=sortear(adm.n,adm.x);
     if(!r)return dice('Con esas parejas no hay forma de repartir a todos. Quita alguna.');
     const id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');
-    const cod=codifica({n:adm.n,c:adm.n.map(n=>adm.c[n]),r,m:adm.m,e:adm.e,q:adm.q,id,...(f&&{f})});
+    const cod=codifica({n:adm.n,c:adm.n.map(n=>adm.c[n]),r,m:adm.m,e:adm.e,q:adm.q,id,...(adm.h.length&&{h:adm.h.map(p=>p.map(n=>adm.n.indexOf(n)))}),...(f&&{f})});
     guarda('as-cod',cod);cancion();confeti();listo(cod);scrollTo(0,0)};
   pinta();
 }
@@ -326,18 +336,23 @@ function listo(cod){
   <h3>Condiciones</h3><p class="regla" style="margin-top:8px">${reglas(j)}</p>
   <h3 id="van">Cómo va el juego</h3><div class="bar"><i id="bar" style="width:0"></i></div><p class="chica" id="est" role="status"></p><ul class="gente" id="ge"></ul>
   <p class="nota">«Dejar repetir» sirve si alguien cambió de celular o entró con otro nombre: borra su deseo y puede entrar otra vez. Le sale el mismo amigo. Aquí no ves los deseos ni a quién le tocó cada uno.</p>
-  <button class="gde claro" id="otro">Hacer otro sorteo</button><p class="err" id="err" role="alert"></p>`;
+  <button class="gde claro" id="otro">Reiniciar todo</button><p class="nota">Borra los deseos, anula el link y te deja hacer un sorteo nuevo. Los nombres y las condiciones se conservan.</p><p class="err" id="err" role="alert"></p>`;
   if(web){$('#url').value=url;$('#cop').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch{$('#url').select();document.execCommand('copy')}$('#cop').textContent='¡Copiado!'}}
   $('#jugar').href=url;
   let antes='';
   const ve=(d,mal)=>{$('#est').textContent=mal?'No hay conexión. Sigo intentando.':al.enlinea?'Se actualiza solo.':'Sin Firebase: solo se ve lo que pase en este aparato.';if(!d)return;
     const c=Object.keys(d).join();if(c===antes&&$('#ge').children.length)return;antes=c;const h=Object.keys(d).length;
     $('#van').textContent=`Ya jugaron ${h} de ${j.n.length}`;$('#bar').style.width=h/j.n.length*100+'%';
-    $('#ge').innerHTML=j.n.map((n,i)=>`<li class="${d[i]?'ok':''}"><i></i><span><b><em style="${pinto(j.c?j.c[i]:i)}">${esc(n)}</em></b><small>${d[i]?'Ya sorteó y dejó su deseo':'Falta por entrar'}</small></span>${d[i]?`<button data-i="${i}">Dejar repetir</button>`:''}</li>`).join('')};
+    $('#ge').innerHTML=j.n.map((n,i)=>`<li class="${d[i]?'ok':''}"><i></i><span><b><em style="${pinto(j.c?j.c[i]:i)}">${esc(n)}</em></b><small>${d[i]?'Ya sorteó y dejó su deseo':`Falta por entrar${(j.h||[]).filter(x=>x[0]===i).map(x=>`. Juega con ${esc(j.n[x[1]])}`).join('')}`}</small></span>${d[i]?`<button data-i="${i}">Dejar repetir</button>`:''}</li>`).join('')};
   $('#ge').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='¿Seguro?';return}
     b.disabled=true;try{await al.quita(+b.dataset.i);antes='';vigila(al,ve)}catch{b.disabled=false;b.textContent='Reintentar'}};
   vigila(al,ve);
-  let seguro=false;$('#otro').onclick=()=>{if(!seguro){seguro=true;$('#err').textContent='El link que ya mandaste seguirá con el sorteo viejo; tendrás que mandar el nuevo. Toca otra vez para confirmar.';return}guarda('as-cod',null);panel();scrollTo(0,0)};
+  let paso=0;const nuevo=()=>{guarda('as-cod',null);panel();scrollTo(0,0)};
+  $('#otro').onclick=async()=>{const b=$('#otro'),er=$('#err');
+    if(!paso){paso=1;b.textContent='Sí, reiniciar todo';er.textContent='Se borra todo lo que han hecho los jugadores y el link actual deja de servir. ¿Seguro?';return}
+    if(paso===2)return nuevo();
+    b.disabled=true;b.textContent='Reiniciando…';
+    try{await al.cierra();nuevo()}catch{b.disabled=false;paso=2;b.textContent='Seguir sin anular el link';er.textContent='No pude conectar con Firebase para anular el link viejo. Revisa tu internet y recarga la página, o sigue así.'}};
 }
 
 function inicio(){deja();const c=lee('as-cod');c&&decodifica(c)?listo(c):panel()}

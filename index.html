@@ -64,6 +64,12 @@ button:active,.btn:active{transform:translateY(5px);box-shadow:0 0 0 #3a1c14}
 .chip:disabled{opacity:.55;text-decoration:line-through;cursor:default}
 .chip button{border:0;color:#3a1c14!important;min-height:32px;width:32px;padding:0;background:rgba(255,255,255,.85);color:inherit;box-shadow:none}
 
+/* instrucciones */
+.pasos{list-style:none;margin:18px 0 0;padding:0}
+.pasos li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1.5px solid var(--rosa);line-height:1.4}
+.pasos li:first-child{border-top:0}
+.pasos .dib{flex:none;width:58px;height:64px;animation:none}
+.pasos b{display:block;font-size:19px;color:var(--rojo);line-height:1.25;margin-bottom:2px}
 /* paneles */
 h3{margin:26px 0 8px;font-size:21px;line-height:1.15}
 h3+p,.chica{font-size:15px}h3+p{margin:-4px 0 8px}#ef.bien{color:var(--pino)}
@@ -223,10 +229,12 @@ async function pide(u,m='GET',b){const c=new AbortController(),t=setTimeout(()=>
 function almacen(cod){
   const j=decodifica(cod),f=j.f&&j.id&&/^[a-z0-9]+$/.test(j.id)?limpiaUrl(j.f):null,k='as-d-'+cod,base=`${f}/amigo/${j.id}`;
   const sano=o=>{const r={};for(const [c,v] of Object.entries(o||{})){const i=+c.slice(1);if(j.n[i]!==undefined&&v&&typeof v.d==='string')r[i]={d:v.d.slice(0,300),m:Number(v.m)||0}}return r};
-  return{enlinea:!!f,
-    trae:async()=>sano(f?await pide(base+'.json'):lee(k)),
+  const al={enlinea:!!f,
+    trae:async()=>{const o=f?await pide(base+'.json'):lee(k);if(o&&o.fin){al.alCerrar?.();throw Object.assign(new Error(),{fin:true})}return sano(o)},
+    cierra:async()=>{if(f)return pide(base+'.json','PUT',{fin:true});guarda(k,{fin:true})}, // borra los deseos y anula el link
     pon:async(i,v)=>{if(f)return pide(`${base}/p${i}.json`,'PUT',v);guarda(k,{...lee(k),['p'+i]:v})},
     quita:async i=>{if(f)return pide(`${base}/p${i}.json`,'DELETE');const o={...lee(k)};delete o['p'+i];guarda(k,o)}};
+  return al;
 }
 let reloj;const para=()=>clearTimeout(reloj);
 function vigila(al,cada){para();const id={};vigila.id=id;
@@ -241,41 +249,71 @@ const valor=el=>+el.value.replace(/\D/g,'');
 /* ---------- panel de los jugadores ---------- */
 function jugar(cod){
   const j=decodifica(cod),k='as-y-'+cod,pares=sorteo(j),al=almacen(cod),min=minimo(j);
-  const est=lee(k)||{yo:null,borr:null};
+  const est={yo:null,borr:null,hechos:[],...lee(k)};
+  /* niños que juegan desde el celular de su papá o mamá: [niño, adulto] */
+  const pares2=(Array.isArray(j.h)?j.h:[]).filter(x=>Array.isArray(x)&&x.every(i=>j.n[i]!==undefined)),nino=i=>pares2.some(x=>x[0]===i);
+  const hijos=()=>pares2.filter(x=>x[1]===est.yo).map(x=>x[0]),listo=i=>est.hechos.includes(i);
+  const suyos=()=>est['d'+act]||null; // deseo guardado de quien está jugando
+  let act=est.yo;
+  const botones=()=>hijos().map(i=>`<button class="gde ${listo(i)?'claro':'verde'} hijo" data-i="${i}">${listo(i)?'Ver el amigo secreto de':'Jugar por'} ${esc(j.n[i])}</button>`).join('');
+  const oyeHijos=()=>document.querySelectorAll('.hijo').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i;
+    if(!listo(i)){b.disabled=true;let d;try{d=await al.trae()}catch{b.disabled=false;if(b.isConnected)b.textContent='Sin conexión. Toca otra vez';return}
+      if(!b.isConnected)return;if(!d[i]){act=i;deseo();scrollTo(0,0);return}
+      est.hechos.push(i);est['d'+i]=d[i];salva()} // ya había jugado en otro celular
+    act=i;resultado();scrollTo(0,0)});
   const salva=()=>guarda(k,est);
   scrollTo(0,0);
 
-  function deseo(edita){
+  al.alCerrar=()=>{deja();card.innerHTML=`<h2>Este sorteo se reinició</h2><p class="sub">Pídele al administrador el link nuevo y entra por ahí.</p>${caja}`};
+  function instrucciones(){
     deja();
-    card.innerHTML=`<h2>${edita?'Cambia tu deseo':'¿Qué quieres recibir?'}</h2><p class="sub">Cuéntale a tu amigo secreto qué te haría feliz.</p><p class="regla">${reglas(j)}</p>
-    <form><label for="des">Mi deseo</label><textarea id="des" maxlength="300" placeholder="Ej.: medias calienticas, chocolates, un libro"></textarea>
+    const dia=fecha(j.e),pasos=[
+      ['bota','1. Usa tu propio celular','Cada persona juega desde el suyo. No lo prestes ni juegues por otro, porque ahí queda guardado tu amigo secreto.'],
+      ['estrella','2. Escribe tu deseo',`Cuenta qué quieres recibir y de qué monto. El mínimo es ${plata(min)}.`],
+      ['noel','3. Toca tu nombre','Fíjate bien que sea el tuyo, porque se sortea una sola vez.'],
+      ['regaloV','4. Descubre tu amigo secreto','Se abre el regalo y te sale a quién le das y qué quiere recibir.'],
+      ['campana','5. Si todavía no sale su deseo','Es que esa persona no ha entrado. Vuelve más tarde con este mismo link y desde tu mismo celular.'],
+      ['oso','6. Guarda el secreto',`No le cuentes a nadie quién te tocó.${dia?` Entrega el regalo el ${dia}.`:''}`]];
+    card.innerHTML=`<h2>¿Cómo se juega?</h2><p class="sub">Lee estos pasos antes de empezar. Es muy fácil.</p>
+    <ol class="pasos">${pasos.map(([d,t,x])=>`<li><svg class="dib" aria-hidden="true"><use href="#${d}"/></svg><span><b>${t}</b>${esc(x)}</span></li>`).join('')}</ol>
+    ${j.q?`<p class="regla" style="margin-top:10px"><b>Otra condición:</b> ${esc(j.q)}</p>`:''}
+    <button class="gde" id="emp">${est.yo===null?'¡Entendido, empezar!':'Volver'}</button>`;
+    $('#emp').onclick=()=>{nota(784);nota(1047,.12);est.yo===null?deseo():resultado(true);scrollTo(0,0)};
+  }
+  function deseo(edita){
+    deja();const h=act!==null&&act!==est.yo,quien=h?esc(j.n[act]):'',previo=h?suyos():est.borr;
+    card.innerHTML=`<h2>${h?(edita?`Cambia el deseo de ${quien}`:`¿Qué quiere recibir ${quien}?`):edita?'Cambia tu deseo':'¿Qué quieres recibir?'}</h2><p class="sub">${h?`Escribe el deseo de ${quien}${edita?'.':' y al guardar se hace su sorteo.'}`:'Cuéntale a tu amigo secreto qué te haría feliz.'}</p><p class="regla">${reglas(j)}</p>
+    <form><label for="des">${h?`El deseo de ${quien}`:'Mi deseo'}</label><textarea id="des" maxlength="300" placeholder="Ej.: medias calienticas, chocolates, un libro"></textarea>
     <label for="mon">Monto mínimo del regalo</label><div class="plata"><b>$</b><input id="mon" inputmode="numeric" autocomplete="off"></div>
-    <p class="err" id="err" role="alert"></p><button class="gde" id="gu">Guardar</button>${edita?'<button type="button" class="gde claro" id="vol">Volver</button>':''}</form>`;
-    $('#des').value=est.borr?.d||'';$('#mon').value=plata(est.borr?.m||min).slice(1);soloPlata($('#mon'));
-    if(edita)$('#vol').onclick=()=>resultado();
+    <p class="err" id="err" role="alert"></p><button class="gde" id="gu">${h&&!edita?`Guardar y sortear`:'Guardar'}</button>${edita||h?'<button type="button" class="gde claro" id="vol">Volver</button>':'<button type="button" class="gde claro" id="ins">Ver las instrucciones</button>'}</form>`;
+    if($('#ins'))$('#ins').onclick=()=>{instrucciones();scrollTo(0,0)};
+    $('#des').value=previo?.d||'';$('#mon').value=plata(previo?.m||min).slice(1);soloPlata($('#mon'));
+    if($('#vol'))$('#vol').onclick=()=>{if(h&&!edita){act=est.yo;resultado(true)}else resultado();scrollTo(0,0)};
     $('form').onsubmit=async e=>{e.preventDefault();const d=$('#des').value.trim(),m=valor($('#mon'));
-      if(!d){$('#err').textContent='Escribe qué te gustaría recibir.';$('#des').focus();return}
+      if(!d){$('#err').textContent=h?`Escribe qué quiere recibir ${j.n[act]}.`:'Escribe qué te gustaría recibir.';$('#des').focus();return}
       if(m<min){$('#err').textContent=`El monto debe ser de ${plata(min)} o más.`;$('#mon').focus();return}
-      if(edita){$('#gu').disabled=true;try{await al.pon(est.yo,{d,m})}catch{$('#gu').disabled=false;$('#err').textContent='No se pudo guardar. Revisa tu internet y toca otra vez.';return}}
-      est.borr={d,m};salva();nota(784);nota(1047,.12);edita?resultado():nombre()};
+      if(edita||h){$('#gu').disabled=true;try{await al.pon(act,{d,m})}catch{if($('#gu'))$('#gu').disabled=false;if($('#err'))$('#err').textContent='No se pudo guardar. Revisa tu internet y toca otra vez.';return}}
+      if(h){est['d'+act]={d,m};if(!listo(act))est.hechos.push(act)}else est.borr={d,m};
+      salva();nota(784);nota(1047,.12);edita?resultado():h?anima(act):nombre()};
   }
   function nombre(){
     deja();
     card.innerHTML=`<h2>¿Cómo te llamas?</h2><p class="sub">Escribe tu nombre o tócalo. Se sortea una sola vez, así que elige el tuyo.</p>
-    <form><input id="yo" aria-label="Tu nombre" placeholder="Tu nombre" autocomplete="off"><div class="chips">${j.n.map((n,i)=>`<button type="button" class="chip" style="${pinto(j.c?j.c[i]:i)}" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+    <form><input id="yo" aria-label="Tu nombre" placeholder="Tu nombre" autocomplete="off"><div class="chips">${j.n.map((n,i)=>nino(i)?'':`<button type="button" class="chip" style="${pinto(j.c?j.c[i]:i)}" data-i="${i}">${esc(n)}</button>`).join('')}</div>
     <p class="err" id="err" role="alert"></p><button class="gde" id="so">¡Sortear!</button><button type="button" class="gde claro" id="atras">Cambiar mi deseo</button></form>`;
     $('.chips').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled){$('#yo').value=j.n[b.dataset.i];$('#err').textContent='';nota(880)}};
     vigila(al,d=>{if(d)document.querySelectorAll('.chip').forEach(b=>b.disabled=!!d[b.dataset.i])});
     $('#atras').onclick=()=>deseo();
-    $('form').onsubmit=async e=>{e.preventDefault();const v=norm($('#yo').value),i=j.n.findIndex(n=>norm(n)===v),mal=t=>{$('#err').textContent=t;$('#so').disabled=false};
+    $('form').onsubmit=async e=>{e.preventDefault();const v=norm($('#yo').value),i=j.n.findIndex(n=>norm(n)===v),mal=t=>{if(!$('#err'))return;$('#err').textContent=t;$('#so').disabled=false};
       if(i<0)return mal(v?'Ese nombre no está en la lista.':'Escribe tu nombre.');
+      if(nino(i))return mal(`${j.n[i]} juega desde el celular de su papá o mamá.`);
       $('#so').disabled=true;
       try{const d=await al.trae();if(d[i])return mal(`${j.n[i]} ya sorteó. Si eres tú, pídele al administrador que te deje repetir.`);await al.pon(i,est.borr)}
       catch{return mal('No hay conexión. Revisa tu internet y toca otra vez.')}
-      deja();est.yo=i;salva();anima(i)};
+      deja();est.yo=act=i;salva();anima(i)};
   }
   async function anima(i){
-    card.innerHTML=`<h2 id="t">Sacamos tu nombre…</h2><p class="sub"><span id="sale">${esc(j.n[i])}</span></p><div id="ruleta" aria-hidden="true">?</div>${caja}`;
+    card.innerHTML=`<h2 id="t">${i===est.yo?'Sacamos tu nombre…':`Sacamos el nombre de ${esc(j.n[i])}…`}</h2><p class="sub"><span id="sale">${esc(j.n[i])}</span></p><div id="ruleta" aria-hidden="true">?</div>${caja}`;
     card.scrollIntoView({block:'center',behavior:quieto?'auto':'smooth'});
     await espera(700);$('#sale').classList.add('fuera');nota(330,0,.4);await espera(850);
     $('#t').textContent='¡Sorteando!';$('#caja').classList.add('tiembla');
@@ -287,17 +325,20 @@ function jugar(cod){
   }
   /* solo se muestra el deseo de quien le tocó a este jugador */
   function resultado(tapado){
-    const a=pares[est.yo],n=j.n[a];let ultimo;
+    if(tapado)act=est.yo;
+    const a=pares[act],n=j.n[a],h=act!==est.yo,faltan=hijos().some(i=>!listo(i));let ultimo;
     if(tapado){deja();
-      card.innerHTML=`<h2>Hola, ${esc(j.n[est.yo])}</h2><p class="sub">Tu amigo secreto está guardado en el regalo. Mira que nadie esté viendo la pantalla.</p>${caja}<button class="gde" id="abrir">Ver mi amigo secreto</button>`;
-      $('#abrir').onclick=()=>{nota(1047,0,.5);confeti();resultado()};return}
-    card.innerHTML=`<p class="sub" style="margin:0 auto">${esc(j.n[est.yo])}, le das regalo a</p><div class="amigo">${esc(n)}</div>
+      card.innerHTML=`<h2>Hola, ${esc(j.n[est.yo])}</h2><p class="sub">Tu amigo secreto está guardado en el regalo. Mira que nadie esté viendo la pantalla.</p>${caja}<button class="gde" id="abrir">Ver mi amigo secreto</button>${botones()}<button class="gde claro" id="ins">Ver las instrucciones</button>`;
+      oyeHijos();$('#ins').onclick=()=>{instrucciones();scrollTo(0,0)};$('#abrir').onclick=()=>{nota(1047,0,.5);confeti();resultado()};return}
+    card.innerHTML=`<p class="sub" style="margin:0 auto">${esc(j.n[act])}${h?' le da regalo a':', le das regalo a'}</p><div class="amigo">${esc(n)}</div>
     <div class="carta" id="ca" aria-live="polite"><p>Buscando su deseo…</p></div>
     <p class="regla">${reglas(j)}</p>
-    <button class="gde verde" id="tapa">Ocultar</button><button class="gde claro" id="edi">Cambiar mi deseo</button>`;
+    ${hijos().length?`<h3 style="text-align:center">${faltan?'Ahora el sorteo de tus hijos':'Tus hijos'}</h3>${faltan?`<p style="text-align:center">Son pequeños, así que juegan desde tu celular.</p>`:''}${botones()}`:''}
+    <button class="gde ${faltan?'claro':'verde'}" id="tapa">${h?'Volver al inicio':'Ocultar'}</button><button class="gde claro" id="edi">${h?`Cambiar el deseo de ${esc(j.n[act])}`:'Cambiar mi deseo'}</button>`;
+    if(h)document.querySelector(`.hijo[data-i="${act}"]`)?.remove();oyeHijos();
     vigila(al,(d,mal)=>{
       if(mal){if(ultimo===undefined)$('#ca').innerHTML='<p>No hay conexión. Sigo intentando.</p>';return}
-      if(!d[est.yo]){est.yo=null;salva();deseo();scrollTo(0,0);return} // el administrador lo dejó repetir
+      if(!d[act]){if(h)est.hechos=est.hechos.filter(x=>x!==act);else est.yo=act=null;salva();deseo();scrollTo(0,0);return} // el administrador lo dejó repetir
       const v=d[a],c=v?JSON.stringify(v):'';if(c===ultimo)return;const nuevo=ultimo===''&&v;ultimo=c;
       $('#ca').innerHTML=v?`<svg class="dib" aria-hidden="true"><use href="#regaloV"/></svg><p>Quiere recibir</p><p class="que">${esc(v.d)}</p><p>Monto mínimo: <b>${plata(v.m)}</b></p>`
         :`<svg class="dib" aria-hidden="true"><use href="#oso"/></svg><p class="que">Todavía no ha escrito su deseo</p><p>${al.enlinea?'Entra más tarde con el mismo link y aquí te aparece.':'Aparece aquí cuando juegue en este mismo aparato.'}</p>`;
@@ -305,7 +346,8 @@ function jugar(cod){
     $('#tapa').onclick=()=>{resultado(true);scrollTo(0,0)};
     $('#edi').onclick=()=>{deseo(true);scrollTo(0,0)};
   }
-  est.yo!==null?resultado(true):deseo();
+  est.yo!==null?resultado(true):instrucciones();
+  al.trae().catch(()=>{});
 }
 
 function ejemplo(){
