@@ -249,7 +249,8 @@ const valor=el=>+el.value.replace(/\D/g,'');
 
 /* ---------- panel de los jugadores ---------- */
 function jugar(cod){
-  const j=decodifica(cod),k='as-y-'+cod,pares=sorteo(j),al=almacen(cod),min=minimo(j);
+  const j=decodifica(cod),k='as-y-'+(j.id||cod),pares=sorteo(j),al=almacen(cod),min=minimo(j);
+  if(j.id&&lee(k)==null)try{for(let x=0;x<localStorage.length;x++){const key=localStorage.key(x);if(key.startsWith('as-y-')&&decodifica(key.slice(5))?.id===j.id){guarda(k,lee(key));break}}}catch{} // lo jugado sigue aunque el sorteo se ajuste
   const est={yo:null,borr:null,hechos:[],...lee(k)};
   /* niños que juegan desde el celular de su papá o mamá: [niño, adulto] */
   const pares2=(Array.isArray(j.h)?j.h:[]).filter(x=>Array.isArray(x)&&x.every(i=>j.n[i]!==undefined)),nino=i=>pares2.some(x=>x[0]===i);
@@ -353,7 +354,7 @@ function jugar(cod){
 
 function ejemplo(){
   const cod=codifica({n:['Ana','José','Lucía','Marta'],r:[2,0,3,1],m:MIN,q:'Este es un ejemplo, no el sorteo de verdad.',id:'ejemplo'});
-  guarda('as-y-'+cod,null);guarda('as-d-'+cod,{p2:{d:'Un libro de misterio',m:40000},p3:{d:'Una taza bonita',m:30000}});
+  guarda('as-y-ejemplo',{yo:null});guarda('as-d-'+cod,{p2:{d:'Un libro de misterio',m:40000},p3:{d:'Una taza bonita',m:30000}});
   jugar(cod);
 }
 async function abreCorto(h){
